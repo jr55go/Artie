@@ -8,9 +8,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/Autumn-27/artex/db"
-	"github.com/Autumn-27/artex/sandbox"
 	actool "github.com/Autumn-27/norma/tool"
+	"github.com/jr55go/Artie/db"
+	"github.com/jr55go/Artie/sandbox"
 )
 
 // The health columns must reflect the outcome of every connect attempt and

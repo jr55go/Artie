@@ -8,7 +8,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Autumn-27/artex/agent"
+	"github.com/jr55go/Artie/agent"
 )
 
 // The run-time client checks the address each connection dials, not only the

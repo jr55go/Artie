@@ -21,9 +21,9 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"github.com/Autumn-27/artex/agent"
-	"github.com/Autumn-27/artex/db"
 	"github.com/Autumn-27/norma/llm"
+	"github.com/jr55go/Artie/agent"
+	"github.com/jr55go/Artie/db"
 )
 
 type encryptedDNSLogStub struct {
@@ -37,7 +37,7 @@ type encryptedDNSLogStub struct {
 
 func newEncryptedDNSLogStub(t *testing.T) (*encryptedDNSLogStub, dnslogConfigValue) {
 	t.Helper()
-	t.Setenv("ARTEX_DNSLOG_ALLOW_LOCAL", "1")
+	t.Setenv("ARTIE_DNSLOG_ALLOW_LOCAL", "1")
 	st := &encryptedDNSLogStub{
 		pubKeys: map[string]*rsa.PublicKey{},
 		queued:  map[string][]json.RawMessage{},
@@ -821,7 +821,7 @@ func TestDNSLogOOBMidPollPauseAndDeleteBlockPGWrites(t *testing.T) {
 }
 
 func TestDNSLogFailedCreateClosesSessionForConcurrentPollWaiters(t *testing.T) {
-	t.Setenv("ARTEX_DNSLOG_ALLOW_LOCAL", "1")
+	t.Setenv("ARTIE_DNSLOG_ALLOW_LOCAL", "1")
 	registerEntered := make(chan struct{})
 	releaseRegister := make(chan struct{})
 	var registerOnce sync.Once

@@ -10,10 +10,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Autumn-27/artex/agent"
-	"github.com/Autumn-27/artex/db"
-	"github.com/Autumn-27/artex/llmpool"
 	"github.com/Autumn-27/norma/llm"
+	"github.com/jr55go/Artie/agent"
+	"github.com/jr55go/Artie/db"
+	"github.com/jr55go/Artie/llmpool"
 )
 
 func TestConnectionConfirmsProfileTimeout(t *testing.T) {
@@ -577,7 +577,7 @@ func TestProfileChatCacheRejectsLateBuild(t *testing.T) {
 }
 
 func TestConfigFromProfileRequestTimeout(t *testing.T) {
-	t.Setenv("ARTEX_LLM_RESPONSE_HEADER_TIMEOUT", "45s")
+	t.Setenv("ARTIE_LLM_RESPONSE_HEADER_TIMEOUT", "45s")
 	cases := []struct {
 		seconds    int
 		want       time.Duration

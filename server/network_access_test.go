@@ -10,9 +10,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/Autumn-27/artex/agent"
-	"github.com/Autumn-27/artex/sandbox"
 	actool "github.com/Autumn-27/norma/tool"
+	"github.com/jr55go/Artie/agent"
+	"github.com/jr55go/Artie/sandbox"
 )
 
 func TestNetworkAccessOperatorApprovalAndRevocation(t *testing.T) {

@@ -5,11 +5,11 @@ import (
 	"iter"
 	"sync/atomic"
 
-	"github.com/Autumn-27/artex/db"
 	"github.com/Autumn-27/norma/agentcore"
 	"github.com/Autumn-27/norma/compaction"
 	"github.com/Autumn-27/norma/harness"
 	"github.com/Autumn-27/norma/llm"
+	"github.com/jr55go/Artie/db"
 )
 
 // terminalProof ends a planner run locally once the task is proven complete.

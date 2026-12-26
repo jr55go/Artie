@@ -5,10 +5,10 @@ import (
 	"fmt"
 	"testing"
 
-	"github.com/Autumn-27/artex/agent"
-	"github.com/Autumn-27/artex/db"
-	"github.com/Autumn-27/artex/llmpool"
 	"github.com/Autumn-27/norma/llm"
+	"github.com/jr55go/Artie/agent"
+	"github.com/jr55go/Artie/db"
+	"github.com/jr55go/Artie/llmpool"
 )
 
 // healthHooks runs one logical call on p and reports every physical attempt to

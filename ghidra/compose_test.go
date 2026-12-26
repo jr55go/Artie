@@ -49,7 +49,7 @@ func TestComposeOverlayConfigHasInternalNetworkAndHardening(t *testing.T) {
 		t.Skip("docker CLI not available; static overlay assertions passed")
 	}
 	cmd := exec.Command("docker", "compose", "--env-file", os.DevNull, "-f", baseFile, "-f", overlayFile, "config", "--format", "json")
-	cmd.Env = append(os.Environ(), "POSTGRES_PASSWORD=test", "ARTEX_RUNNER_TOKEN=testtoken")
+	cmd.Env = append(os.Environ(), "POSTGRES_PASSWORD=test", "ARTIE_RUNNER_TOKEN=testtoken")
 	// Compose can emit warnings on stderr and sensitive values in the rendered JSON.
 	out, err := cmd.Output()
 	if err != nil {
@@ -115,13 +115,13 @@ func TestComposeOverlayConfigHasInternalNetworkAndHardening(t *testing.T) {
 	if !hasHomeGhidra {
 		t.Fatalf("ghidra service must mount /home/ghidra tmpfs with uid=10001, got %v", ghidraSvc.Tmpfs)
 	}
-	artexSvc, ok := cfg.Services["artex"]
+	artieSvc, ok := cfg.Services["artie"]
 	if !ok {
-		t.Fatalf("missing artex service in rendered compose config")
+		t.Fatalf("missing artie service in rendered compose config")
 	}
-	_, hasDefault := artexSvc.Networks["default"]
-	_, hasInternal := artexSvc.Networks["ghidra-internal"]
+	_, hasDefault := artieSvc.Networks["default"]
+	_, hasInternal := artieSvc.Networks["ghidra-internal"]
 	if !hasDefault || !hasInternal {
-		t.Fatalf("artex service must attach to both default and ghidra-internal, got %+v", artexSvc.Networks)
+		t.Fatalf("artie service must attach to both default and ghidra-internal, got %+v", artieSvc.Networks)
 	}
 }

@@ -31,12 +31,12 @@ import (
 	"unicode"
 	"unicode/utf8"
 
-	"github.com/Autumn-27/artex/agent"
-	"github.com/Autumn-27/artex/db"
-	"github.com/Autumn-27/artex/intercept"
-	"github.com/Autumn-27/artex/notify"
 	"github.com/Autumn-27/norma/llm"
 	"github.com/Autumn-27/norma/skill"
+	"github.com/jr55go/Artie/agent"
+	"github.com/jr55go/Artie/db"
+	"github.com/jr55go/Artie/intercept"
+	"github.com/jr55go/Artie/notify"
 	"gopkg.in/yaml.v3"
 )
 
@@ -1007,7 +1007,7 @@ func (s *Server) pgResetTool(w http.ResponseWriter, r *http.Request) {
 	if key == "dnslog" {
 		tool := s.dnslogTool()
 		schema, _ := json.Marshal(tool.InputSchema())
-		if err := pg.UpsertToolForce(key, tool.Description(), schema, json.RawMessage(`["worker","planner","pentest","assistant"]`)); err != nil {
+		if err := pg.UpsertToolForce(key, tool.Description(), schema, json.RawMessage(`["worker","planner","tech_research","assistant"]`)); err != nil {
 			writeErr(w, 500, err.Error())
 			return
 		}
@@ -2644,7 +2644,7 @@ const maxModelRedirects = 5
 // host:port entries (for example "127.0.0.1:11434,host.docker.internal:11434")
 // that POST /api/llm/models may contact on loopback or private addresses.
 // Unset or empty enforces the strict public-only policy.
-const LLMPrivateEndpointsEnv = "ARTEX_LLM_PRIVATE_ENDPOINTS"
+const LLMPrivateEndpointsEnv = "ARTIE_LLM_PRIVATE_ENDPOINTS"
 
 type modelURLRefusalError struct {
 	msg string
@@ -2847,7 +2847,7 @@ func (g *modelURLGuard) blockDial(_, address string, _ syscall.RawConn) error {
 // validateURL validates a base_url candidate, proxy URL, or redirect target for
 // POST /api/llm/models. Only http and https URLs are permitted; hosts must
 // resolve strictly to public addresses unless their exact host:port is listed
-// in ARTEX_LLM_PRIVATE_ENDPOINTS. Errors never include resolved IP addresses.
+// in ARTIE_LLM_PRIVATE_ENDPOINTS. Errors never include resolved IP addresses.
 func (g *modelURLGuard) validateURL(ctx context.Context, rawURL, role string) (*url.URL, error) {
 	return g.validateModelURL(ctx, rawURL, role, false)
 }

@@ -10,9 +10,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/Autumn-27/artex/db"
-	"github.com/Autumn-27/artex/evidence"
-	"github.com/Autumn-27/artex/traffic"
+	"github.com/jr55go/Artie/db"
+	"github.com/jr55go/Artie/evidence"
+	"github.com/jr55go/Artie/traffic"
 )
 
 type decoyRecorder struct {

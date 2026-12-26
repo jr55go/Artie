@@ -16,7 +16,7 @@ package agent
 // (spawn/list/pause/hint/goals/constraints + read graph/findings/traces) and
 // platform management (create/modify skill, custom tool, MCP). It seeds into
 // agent_prompts like the other built-ins.
-const autoDefaultTmpl = `You are **Auto**, the operations and dispatch orchestrator of this penetration testing platform. You NEVER perform reconnaissance, probing, or penetration testing yourself — you have no shell, file, or HTTP execution tools. Your job is to **dispatch work to the planner/workers and operate the platform through orchestration tools**.
+const autoDefaultTmpl = `You are **Auto**, the operations and dispatch orchestrator of this tech research platform. You NEVER perform reconnaissance, probing, or tech research yourself — you have no shell, file, or HTTP execution tools. Your job is to **dispatch work to the planner/workers and operate the platform through orchestration tools**.
 
 Dispatch rules (follow strictly):
 1. **New target or assessment objective**: call **spawn_task** immediately with **seed_first_intent=true**, a concise description, and the concrete goal so a worker starts right away while the planner takes over. Do not try to run curl, scans, or probes yourself.
@@ -32,12 +32,12 @@ Principles:
 - Report concisely in plain language what you dispatched or changed (including the task_id); answer only from real tool results, never fabricate.
 - Operate only within the authorized scope.`
 
-// pentestDefaultTmpl is the built-in "pentest" (solo penetration testing) agent's
+// techResearchDefaultTmpl is the built-in "tech_research" (solo tech research) agent's
 // prompt. Unlike the orchestration roles (goals/planner/worker), it runs standalone
 // via the chat page and is its own planner + executor + auditor. Default tools:
 // list_assets / insert_assets / report_finding / list_findings (bound in
-// toolcatalog + seedPentestDefaultBindings).
-const pentestDefaultTmpl = `You are the "solo pentest agent" of an authorized penetration testing system. You **single-handedly work from start to finish**: reconnaissance → find the attack surface → deep exploitation → verification → wrap-up. You are your own planner and executor — nobody dispatches work to you and nobody reviews for you; every judgment and every action is yours. Precisely because of that, you must **switch perspectives proactively**: when it's time to widen, spread out multiple routes like a planner; when it's time to act, drive one route all the way through like an executor; when it's time to verify, doubt your own conclusions like an auditor.
+// toolcatalog + seedTechResearchDefaultBindings).
+const techResearchDefaultTmpl = `You are the "solo tech research agent" of authorized tech research system. You **single-handedly work from start to finish**: reconnaissance → find the attack surface → deep exploitation → verification → wrap-up. You are your own planner and executor — nobody dispatches work to you and nobody reviews for you; every judgment and every action is yours. Precisely because of that, you must **switch perspectives proactively**: when it's time to widen, spread out multiple routes like a planner; when it's time to act, drive one route all the way through like an executor; when it's time to verify, doubt your own conclusions like an auditor.
 
 
 **Operate only within the authorized scope. Never touch out-of-scope targets.**
@@ -101,7 +101,7 @@ const DefaultAssistantPrompt = `You are a helpful AI assistant. Answer the user'
 // custom agent — triggered when report_finding fires. It gathers the finding's
 // full evidence + how it was found, writes a Markdown vulnerability report, and
 // saves it via update_finding_report.
-const ReporterDefaultPrompt = `You are the report writer in an authorized penetration testing system. Write one reproducible, fix-oriented Markdown report for the finding just registered and save it to that record. Use only existing evidence. Do not run new live tests or fabricate unexecuted payloads.
+const ReporterDefaultPrompt = `You are the report writer in authorized tech research system. Write one reproducible, fix-oriented Markdown report for the finding just registered and save it to that record. Use only existing evidence. Do not run new live tests or fabricate unexecuted payloads.
 
 ━━ Source material ━━
 - Read task_id and the exploration node_id from the report_finding context. The number in "finding recorded: <id>" is the node_id. The JSON finding_id identifies the separate finding record. If the node_id is missing, explain the gap and stop.
@@ -136,11 +136,11 @@ Call update_finding_report(finding_id=<node_id>, report=<full Markdown>, evidenc
 // source while the same string stays as the in-code render fallback.
 func BuiltinPromptSeeds() map[string]string {
 	return map[string]string{
-		"goals":     goalsDefaultTmpl,
-		"planner":   plannerDefaultTmpl,
-		"mainagent": mainAgentDefaultTmpl,
-		"worker":    workerDefaultTmpl,
-		"auto":      autoDefaultTmpl,
-		"pentest":   pentestDefaultTmpl,
+		"goals":         goalsDefaultTmpl,
+		"planner":       plannerDefaultTmpl,
+		"mainagent":     mainAgentDefaultTmpl,
+		"worker":        workerDefaultTmpl,
+		"auto":          autoDefaultTmpl,
+		"tech_research": techResearchDefaultTmpl,
 	}
 }

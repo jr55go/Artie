@@ -8,8 +8,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/Autumn-27/artex/llmpolicy"
 	"github.com/Autumn-27/norma/llm"
+	"github.com/jr55go/Artie/llmpolicy"
 )
 
 // An OpenAI-compatible gateway (OpenRouter, LiteLLM, vLLM) reports a failure

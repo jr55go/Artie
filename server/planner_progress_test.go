@@ -3,9 +3,9 @@ package server
 import (
 	"context"
 	"encoding/json"
-	"github.com/Autumn-27/artex/agent"
-	"github.com/Autumn-27/artex/db"
 	"github.com/Autumn-27/norma/llm"
+	"github.com/jr55go/Artie/agent"
+	"github.com/jr55go/Artie/db"
 	"iter"
 	"sync/atomic"
 	"testing"

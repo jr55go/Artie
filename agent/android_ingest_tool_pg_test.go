@@ -10,9 +10,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/Autumn-27/artex/android"
-	"github.com/Autumn-27/artex/db"
 	actool "github.com/Autumn-27/norma/tool"
+	"github.com/jr55go/Artie/android"
+	"github.com/jr55go/Artie/db"
 )
 
 func manyAndroidSources() []string {
@@ -29,7 +29,7 @@ func androidTestSurface() android.Surface {
 		Schema: android.SchemaVersion,
 		APK:    android.APKInfo{SHA256: "not-a-sha", Size: 1234},
 		App: android.AppInfo{
-			Package: "com.example.lab", Label: "Artex Lab", Debuggable: &yes, AllowBackup: &no,
+			Package: "com.example.lab", Label: "Artie Lab", Debuggable: &yes, AllowBackup: &no,
 		},
 		Components: []android.Component{
 			{
@@ -308,7 +308,7 @@ func TestIngestAndroidSurfaceReconcilesLegacyPriorPG(t *testing.T) {
 		t.Fatal(err)
 	}
 	appAssetID, err := as.UpsertApp(db.UpsertAppReq{
-		Name:     "Artex Lab",
+		Name:     "Artie Lab",
 		BundleID: "com.example.lab",
 		TaskID:   task.ID,
 	})
@@ -724,7 +724,7 @@ func TestIngestAndroidSurfaceReconcilesEndpointsOnPriorMatchingHashPG(t *testing
 	if _, err := as.AddOperatorScope(task.ID, "root_domain", rootDomain, "declared root"); err != nil {
 		t.Fatal(err)
 	}
-	appAssetID, err := as.UpsertApp(db.UpsertAppReq{Name: "Artex Lab", BundleID: "com.example.lab", TaskID: task.ID})
+	appAssetID, err := as.UpsertApp(db.UpsertAppReq{Name: "Artie Lab", BundleID: "com.example.lab", TaskID: task.ID})
 	if err != nil {
 		t.Fatal(err)
 	}

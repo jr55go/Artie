@@ -15,9 +15,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Autumn-27/artex/intercept"
-	"github.com/Autumn-27/artex/traffic"
 	actool "github.com/Autumn-27/norma/tool"
+	"github.com/jr55go/Artie/intercept"
+	"github.com/jr55go/Artie/traffic"
 )
 
 type fakeWireRecorder struct {

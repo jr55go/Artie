@@ -64,4 +64,4 @@ done <<EOF
 $numbers
 EOF
 
-go run ./cmd/artex-migration-overlap "$claims"
+go run ./cmd/artie-migration-overlap "$claims"

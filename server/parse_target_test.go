@@ -128,7 +128,7 @@ func TestParseTargetSkipsAndroidPackagesAndKeepsWebDomains(t *testing.T) {
 	nonWebCases := []string{
 		"Assess Android APK oversecured.ovaa for security vulnerabilities",
 		"Audit b3nac.injuredandroid on emulator-5554",
-		"Pentest jakhar.aseem.diva Android application",
+		"Tech research jakhar.aseem.diva Android application",
 		"Analyze com.insecureshop APK in /workspace/insecureshop.apk",
 		"Analyze /workspace/ovaa.apk for hardcoded secrets",
 		"Inspect package com.example.shop for exported activities",

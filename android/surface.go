@@ -19,7 +19,7 @@ import (
 )
 
 // SchemaVersion identifies the JSON document emitted by this package.
-const SchemaVersion = "artex.android_surface.v1"
+const SchemaVersion = "artie.android_surface.v1"
 
 const (
 	maxManifestBytes       = 8 << 20
@@ -50,7 +50,7 @@ type AppInfo struct {
 	Label              string `json:"label,omitempty"`
 	Debuggable         *bool  `json:"debuggable,omitempty"`
 	AllowBackup        *bool  `json:"allow_backup,omitempty"`
-	UsesCleartext      *bool  `json:"uses_cleartext_traffic,omitempty"`
+	UsesCleartiet      *bool  `json:"uses_cleartiet_traffic,omitempty"`
 	TestOnly           *bool  `json:"test_only,omitempty"`
 	NetworkSecurityRef string `json:"network_security_config_ref,omitempty"`
 
@@ -120,13 +120,13 @@ type Component struct {
 // DomainConfig is one <domain-config> in a network security configuration.
 type DomainConfig struct {
 	Domain    string `json:"domain"`
-	Cleartext *bool  `json:"cleartext,omitempty"`
+	Cleartiet *bool  `json:"cleartiet,omitempty"`
 }
 
 // NetworkSecurityConfig summarizes one res/xml network security config.
 type NetworkSecurityConfig struct {
 	File                string         `json:"file"`
-	BaseCleartext       *bool          `json:"base_cleartext,omitempty"`
+	BaseCleartiet       *bool          `json:"base_cleartiet,omitempty"`
 	TrustUserCerts      bool           `json:"trust_user_certs,omitempty"`
 	DebugTrustUserCerts bool           `json:"debug_trust_user_certs,omitempty"`
 	Domains             []DomainConfig `json:"domains,omitempty"`
@@ -471,7 +471,7 @@ func (s *Surface) applyApplication(appNode *xmlNode, metaBudget *metaDataBudget)
 	app.Label = attrString(appNode, "label")
 	app.Debuggable = attrBool(appNode, "debuggable")
 	app.AllowBackup = attrBool(appNode, "allowBackup")
-	app.UsesCleartext = attrBool(appNode, "usesCleartextTraffic")
+	app.UsesCleartiet = attrBool(appNode, "usesCleartietTraffic")
 	app.TestOnly = attrBool(appNode, "testOnly")
 	app.NetworkSecurityRef = attrString(appNode, "networkSecurityConfig")
 	s.applyApplicationFacts(appNode, metaBudget)
@@ -575,12 +575,12 @@ func parseNetworkSecurityConfig(name string, data []byte) (NetworkSecurityConfig
 	nsc := NetworkSecurityConfig{File: name}
 	var checkDomainConfig func(node *xmlNode)
 	checkDomainConfig = func(node *xmlNode) {
-		cleartext := attrBool(node, "cleartextTrafficPermitted")
+		cleartiet := attrBool(node, "cleartietTrafficPermitted")
 		for _, dk := range node.Kids {
 			switch strings.ToLower(dk.Tag) {
 			case "domain":
 				if dom := strings.TrimSpace(dk.Text); dom != "" {
-					nsc.Domains = append(nsc.Domains, DomainConfig{Domain: dom, Cleartext: cleartext})
+					nsc.Domains = append(nsc.Domains, DomainConfig{Domain: dom, Cleartiet: cleartiet})
 				}
 			case "trust-anchors":
 				if trustAnchorsHasUserCerts(dk) {
@@ -594,8 +594,8 @@ func parseNetworkSecurityConfig(name string, data []byte) (NetworkSecurityConfig
 	for _, kid := range root.Kids {
 		switch strings.ToLower(kid.Tag) {
 		case "base-config":
-			if nsc.BaseCleartext == nil {
-				nsc.BaseCleartext = attrBool(kid, "cleartextTrafficPermitted")
+			if nsc.BaseCleartiet == nil {
+				nsc.BaseCleartiet = attrBool(kid, "cleartietTrafficPermitted")
 			}
 			for _, bk := range kid.Kids {
 				if strings.EqualFold(bk.Tag, "trust-anchors") && trustAnchorsHasUserCerts(bk) {

@@ -13,7 +13,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/Autumn-27/artex/db"
+	"github.com/jr55go/Artie/db"
 )
 
 // findingFingerprintMatch is a deterministic duplicate hit against an already

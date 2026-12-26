@@ -14,8 +14,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Autumn-27/artex/sandbox"
-	"github.com/Autumn-27/artex/traffic"
+	"github.com/jr55go/Artie/sandbox"
+	"github.com/jr55go/Artie/traffic"
 )
 
 func TestTargetHealthEgressAuditFeedsTransportHealth(t *testing.T) {

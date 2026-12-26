@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/Autumn-27/artex/db"
+	"github.com/jr55go/Artie/db"
 )
 
 func TestObservationBlindspotsSurfacesUntestedDimensions(t *testing.T) {
@@ -648,8 +648,8 @@ func TestObservationBlindspotsBoundedSizeAndTruncationNoDB(t *testing.T) {
 		}
 	})
 
-	t.Run("adversarial ARTEX_DATA marker spam stays within byte cap", func(t *testing.T) {
-		spam := strings.Repeat("ARTEX_DATA_", 12)
+	t.Run("adversarial ARTIE_DATA marker spam stays within byte cap", func(t *testing.T) {
+		spam := strings.Repeat("ARTIE_DATA_", 12)
 		env := newDataEnvelope()
 		block := renderObservationBlindspots([]ObservationBlindspot{{
 			FactID:   1,

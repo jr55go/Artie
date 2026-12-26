@@ -8,8 +8,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/Autumn-27/artex/db"
-	"github.com/Autumn-27/artex/traffic"
+	"github.com/jr55go/Artie/db"
+	"github.com/jr55go/Artie/traffic"
 )
 
 type stagnationFixture struct {
@@ -236,7 +236,7 @@ func TestBashLoopSessionNamesTheIntent(t *testing.T) {
 		t.Fatalf("the call belongs to intent %d, want 41", got)
 	}
 	session.Command(`printf 'Content-Length: 6\r\nTransfer-Encoding: chunked\r\n' | nc app.test 80`)
-	if text := session.Finish(); !strings.Contains(text, "[ARTEX tool hint]") {
+	if text := session.Finish(); !strings.Contains(text, "[Artie tool hint]") {
 		t.Fatalf("the proxy does not read the command: %q", text)
 	}
 }

@@ -10,8 +10,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Autumn-27/artex/db"
-	"github.com/Autumn-27/artex/traffic"
+	"github.com/jr55go/Artie/db"
+	"github.com/jr55go/Artie/traffic"
 )
 
 func TestStagnationWarningIsDrainedInPreToolUse(t *testing.T) {
@@ -98,9 +98,9 @@ func TestStagnationObserverWarnsAtTierAndHonorsOracleChange(t *testing.T) {
 // Goal-mode tasks have no coverage_frontier rows, so MarkFrontierStalled
 // returns updated=0. The stagnation tier warning must still reach the worker.
 func TestStagnationObserverWarnsInGoalModeWithoutFrontier(t *testing.T) {
-	dsn := strings.TrimSpace(os.Getenv("ARTEX_PG_DSN"))
+	dsn := strings.TrimSpace(os.Getenv("ARTIE_PG_DSN"))
 	if dsn == "" {
-		t.Skip("ARTEX_PG_DSN not set")
+		t.Skip("ARTIE_PG_DSN not set")
 	}
 	d, err := db.Open(dsn)
 	if err != nil {

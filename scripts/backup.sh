@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Backup the ARTEX database (and optionally the data directory) with rotation.
+# Backup the Artie database (and optionally the data directory) with rotation.
 #
 # Usage:
 #   scripts/backup.sh [--with-data] [--keep N] [--output-dir DIR]
@@ -12,7 +12,7 @@
 #
 # The database dump runs inside the postgres compose service, so no psql client
 # is needed on the host. Restore into an empty database:
-#   gunzip -c backups/artex-db-<ts>.sql.gz | docker compose exec -T postgres \
+#   gunzip -c backups/artie-db-<ts>.sql.gz | docker compose exec -T postgres \
 #     sh -c 'exec psql -U "$POSTGRES_USER" -d "$POSTGRES_DB"'
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -41,7 +41,7 @@ case "$KEEP" in (*[!0-9]*|''|0*) echo "--keep must be a positive integer" >&2; e
 # in double quotes), and $VAR / ${VAR} / ${VAR:-default} / ${VAR-default} /
 # ${VAR:?err} / ${VAR?err} / ${VAR:+alt} / ${VAR+alt} against the inherited
 # environment and earlier .env entries. Fails closed on unsupported or malformed
-# variable syntax instead of silently falling back to artex. Existing
+# variable syntax instead of silently falling back to artie. Existing
 # environment variables always win, matching Docker Compose interpolation.
 dotenv_keys=()
 dotenv_vals=()
@@ -427,7 +427,7 @@ if [ -z "${POSTGRES_USER+x}" ]; then
     PGUSER_NAME=""
   fi
 fi
-PGUSER_NAME="${PGUSER_NAME:-artex}"
+PGUSER_NAME="${PGUSER_NAME:-artie}"
 
 PGDATABASE_NAME="${POSTGRES_DB:-}"
 if [ -z "${POSTGRES_DB+x}" ]; then
@@ -442,11 +442,11 @@ if [ -z "${POSTGRES_DB+x}" ]; then
     PGDATABASE_NAME=""
   fi
 fi
-PGDATABASE_NAME="${PGDATABASE_NAME:-artex}"
+PGDATABASE_NAME="${PGDATABASE_NAME:-artie}"
 
 mkdir -p "$OUTPUT_DIR"
 TS=$(date -u +%Y%m%dT%H%M%SZ)
-DB_OUT="$OUTPUT_DIR/artex-db-$TS.sql.gz"
+DB_OUT="$OUTPUT_DIR/artie-db-$TS.sql.gz"
 if [ -e "$DB_OUT" ]; then
   echo "refusing to overwrite $DB_OUT" >&2
   exit 1
@@ -478,15 +478,15 @@ gzip -t "$DB_OUT"
 echo "wrote $DB_OUT ($(du -h "$DB_OUT" | cut -f1))"
 
 if [ "$WITH_DATA" -eq 1 ]; then
-  DATA_OUT="$OUTPUT_DIR/artex-data-$TS.tar.gz"
+  DATA_OUT="$OUTPUT_DIR/artie-data-$TS.tar.gz"
   # data/ contains files written by the container (root); unreadable ones make
   # tar exit 2. Fail loudly rather than ship a partial archive.
   # Note: with docker-compose.desktop.yml, data lives in a named Docker volume
   # rather than host ./data; back it up via:
-  #   docker compose -f docker-compose.yml -f docker-compose.desktop.yml cp artex:/app/data ./data
+  #   docker compose -f docker-compose.yml -f docker-compose.desktop.yml cp artie:/app/data ./data
   # or archive the Compose project's data volume (check names with
   # `docker compose -f docker-compose.yml -f docker-compose.desktop.yml config --volumes`):
-  #   docker run --rm -v <project>_data:/from:ro -v "$PWD/backups":/to alpine tar -czf /to/artex-data.tar.gz -C /from .
+  #   docker run --rm -v <project>_data:/from:ro -v "$PWD/backups":/to alpine tar -czf /to/artie-data.tar.gz -C /from .
   if ! tar -czf "$DATA_OUT" data 2>"$OUTPUT_DIR/.tar.err"; then
     rm -f "$DATA_OUT"
     echo "data archive failed (run as root so container-written files are readable):" >&2
@@ -504,6 +504,6 @@ prune() {
     rm -f "$old"
   done
 }
-prune 'artex-db-*.sql.gz'
-[ "$WITH_DATA" -eq 1 ] && prune 'artex-data-*.tar.gz'
+prune 'artie-db-*.sql.gz'
+[ "$WITH_DATA" -eq 1 ] && prune 'artie-data-*.tar.gz'
 echo "backup complete ($KEEP newest kept)"

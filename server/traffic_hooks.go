@@ -12,14 +12,14 @@ import (
 	"strconv"
 	"time"
 
-	"github.com/Autumn-27/artex/db"
-	"github.com/Autumn-27/artex/traffic"
-	"github.com/Autumn-27/artex/traffic/rewrite"
+	"github.com/jr55go/Artie/db"
+	"github.com/jr55go/Artie/traffic"
+	"github.com/jr55go/Artie/traffic/rewrite"
 )
 
 // --- capture-proxy constrained Go tampering hooks (P4.2) ---
 // Global configuration, operator/admin only, never exposed as an agent tool.
-// Execution is opt-in behind ARTEX_TAMPER_HOOKS_ENABLED=1 (off by default).
+// Execution is opt-in behind ARTIE_TAMPER_HOOKS_ENABLED=1 (off by default).
 
 type tamperHookReq struct {
 	Name     string           `json:"name"`
@@ -131,7 +131,7 @@ func (m *Manager) tamperHookDTO(row db.TrafficTamperHook) tamperHookDTO {
 }
 
 // reloadTamperHooks compiles enabled hooks into an immutable snapshot and swaps
-// it onto the capture proxy. When ARTEX_TAMPER_HOOKS_ENABLED is off (default),
+// it onto the capture proxy. When ARTIE_TAMPER_HOOKS_ENABLED is off (default),
 // zero hooks are loaded and the proxy receives nil (baseline fast path).
 func (m *Manager) reloadTamperHooks() {
 	m.hookMu.Lock()

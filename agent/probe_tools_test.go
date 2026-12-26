@@ -17,9 +17,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Autumn-27/artex/traffic"
-	"github.com/Autumn-27/artex/wire"
 	actool "github.com/Autumn-27/norma/tool"
+	"github.com/jr55go/Artie/traffic"
+	"github.com/jr55go/Artie/wire"
 	_ "modernc.org/sqlite"
 )
 

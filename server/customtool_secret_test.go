@@ -9,8 +9,8 @@ import (
 	"sync/atomic"
 	"testing"
 
-	"github.com/Autumn-27/artex/agent"
-	"github.com/Autumn-27/artex/notify"
+	"github.com/jr55go/Artie/agent"
+	"github.com/jr55go/Artie/notify"
 )
 
 func TestFixedHTTPOrigin(t *testing.T) {

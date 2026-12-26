@@ -14,10 +14,10 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"github.com/Autumn-27/artex/agent"
-	"github.com/Autumn-27/artex/db"
-	"github.com/Autumn-27/artex/intercept"
-	"github.com/Autumn-27/artex/sidequestion"
+	"github.com/jr55go/Artie/agent"
+	"github.com/jr55go/Artie/db"
+	"github.com/jr55go/Artie/intercept"
+	"github.com/jr55go/Artie/sidequestion"
 )
 
 const (
@@ -43,7 +43,7 @@ func decodeConversationRequest(w http.ResponseWriter, r *http.Request, value any
 // ---------- conversations (chat page) ----------
 //
 // A conversation is a ChatGPT-style thread bound to an agent key, independent of
-// the pentest task graph. Turns run on ChatAgent; steps persist to
+// the tech research task graph. Turns run on ChatAgent; steps persist to
 // conversation_activities and the browser POLLS ?since=cursor for live updates
 // (no per-conversation SSE broadcaster needed).
 

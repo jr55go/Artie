@@ -10,7 +10,7 @@ import (
 // that creates the task, and archive and restore carry it whole.
 type TaskLaunchOptions struct {
 	// EscalationLLMProfileID is the LLM profile of stall escalation. nil = the
-	// deployment default (ARTEX_ESCALATION_LLM_PROFILE), 0 = off for this task.
+	// deployment default (ARTIE_ESCALATION_LLM_PROFILE), 0 = off for this task.
 	EscalationLLMProfileID *int64 `json:"escalation_llm_profile_id,omitempty"`
 	// BootstrapGraceSeconds keeps the planner asleep on the first writes of the seed
 	// intent for this long. 0 = off.

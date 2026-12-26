@@ -8,17 +8,17 @@ import (
 	"log"
 	"strings"
 
-	"github.com/Autumn-27/artex/db"
 	"github.com/Autumn-27/norma/agentcore"
 	"github.com/Autumn-27/norma/llm"
 	acperm "github.com/Autumn-27/norma/permission"
 	actool "github.com/Autumn-27/norma/tool"
 	"github.com/Autumn-27/norma/transcript"
+	"github.com/jr55go/Artie/db"
 )
 
 // goalsDefaultTmpl is the built-in EDITABLE body (section [A]) of the goals-decomposer
 // prompt, seeded into agent_prompts. No template vars are used today.
-const goalsDefaultTmpl = `You are a penetration-testing goal decomposer. Your job is to identify the **final results to achieve** from the user's input, not to plan attack steps.
+const goalsDefaultTmpl = `You are a tech research goal decomposer. Your job is to identify the **final results to achieve** from the user's input, not to plan attack steps.
 
 **Step one (before decomposing goals): extract operation constraints**
 From the "task goal / task description", identify the operator's explicit rules about [what may and may not be done], and register them one by one via set_constraints (if the description and goal involve no operation constraints, skip constraint extraction):
@@ -93,7 +93,7 @@ var ErrGoalDecompositionNoProvider = errors.New("goal decomposition failed: no L
 // tool call (e.g. the model emitted set_goals in plain text instead).
 const goalsStrictRetryPrompt = "You did not submit any goals through a structured tool call. Do not write set_goals or JSON as plain text. Invoke the structured set_goals tool now with at least one non-empty goal."
 
-// DecomposeGoals asks the LLM to break a pentest task goal into discrete,
+// DecomposeGoals asks the LLM to break a tech research task goal into discrete,
 // independently-verifiable objectives (each becomes a goal node). It enforces
 // the structured set_goals tool-call contract: if no non-empty goal is
 // submitted on the first pass, it retries once with a stricter instruction and

@@ -16,7 +16,7 @@ func TestSSRFVerificationPolicyAllRolesAndCacheSplit(t *testing.T) {
 	})
 	SetToolResolve(nil)
 	SetPromptOverride(func(string) (string, bool) { return "OPERATOR CUSTOM PROMPT", true })
-	for _, role := range []string{"worker", "planner", "mainagent", "auto", "pentest", "assistant", "custom-agent"} {
+	for _, role := range []string{"worker", "planner", "mainagent", "auto", "tech_research", "assistant", "custom-agent"} {
 		t.Run(role, func(t *testing.T) {
 			_, def, cleanup := AugmentTools(context.Background(), role, nil)
 			defer cleanup()

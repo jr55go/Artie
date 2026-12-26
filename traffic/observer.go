@@ -10,8 +10,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/Autumn-27/artex/db"
-	"github.com/Autumn-27/artex/traffic/rewrite"
+	"github.com/jr55go/Artie/db"
+	"github.com/jr55go/Artie/traffic/rewrite"
 )
 
 // maxObservedBody is how much of each decoded body an observer is handed.

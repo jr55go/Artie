@@ -5,9 +5,9 @@ import (
 	"encoding/json"
 	"testing"
 
-	"github.com/Autumn-27/artex/agent"
-	"github.com/Autumn-27/artex/db"
 	actool "github.com/Autumn-27/norma/tool"
+	"github.com/jr55go/Artie/agent"
+	"github.com/jr55go/Artie/db"
 )
 
 // In required mode a run with no task sandbox (a standalone chat, #805) is not

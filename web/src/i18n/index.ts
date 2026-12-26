@@ -45,7 +45,7 @@ export const LOCALES: { code: Locale; label: string }[] = [
   { code: "vi", label: "Tiếng Việt" },
 ];
 
-const STORAGE_KEY = "artex.locale";
+const STORAGE_KEY = "artie.locale";
 
 type Dictionary = Record<string, string>;
 

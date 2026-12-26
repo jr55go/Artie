@@ -11,12 +11,12 @@ import (
 	"strings"
 	"time"
 
-	"github.com/Autumn-27/artex/agent"
-	"github.com/Autumn-27/artex/db"
-	"github.com/Autumn-27/artex/intercept"
-	"github.com/Autumn-27/artex/report"
 	"github.com/Autumn-27/norma/permission"
 	actool "github.com/Autumn-27/norma/tool"
+	"github.com/jr55go/Artie/agent"
+	"github.com/jr55go/Artie/db"
+	"github.com/jr55go/Artie/intercept"
+	"github.com/jr55go/Artie/report"
 )
 
 // jsonResult marshals v to a JSON tool result.
@@ -619,11 +619,11 @@ func (s *Server) seedOrchestrationTools() {
 		bindings := autoAgents
 		if t.Name() == "mcp_status" {
 			// health visibility is for the executors too, not just the platform agent
-			bindings = json.RawMessage(`["auto","worker","pentest"]`)
+			bindings = json.RawMessage(`["auto","worker","tech_research"]`)
 		}
 		if t.Name() == "ask_operator" {
 			// operator input requests are an executor concern (captcha/OTP walls)
-			bindings = json.RawMessage(`["worker","pentest"]`)
+			bindings = json.RawMessage(`["worker","tech_research"]`)
 		}
 		_ = s.m.PG().SeedTool(t.Name(), t.Description(), schema, bindings)
 	}
@@ -635,7 +635,7 @@ func (s *Server) seedOrchestrationTools() {
 	s.seedCompanyScopeRebind()
 	s.seedWorkerReadToolsUnbind()  // list_facts/list_companies/list_worker_traces unbound from worker's defaults (one-time)
 	s.seedWorkerReadbackRebind()   // repairs an old migration's wrong removal: re-binds search_all_worker_traces/get_worker_trace/node_detail back onto worker (one-time)
-	s.seedTaskCredentialBindings() // save/list_task_credential onto worker + pentest (one-time, #3)
+	s.seedTaskCredentialBindings() // save/list_task_credential onto worker + tech research (one-time, #3)
 	s.healListTaskCredentialsSchema()
 	s.seedAutoReportFindingBinding()
 	s.unbindGoalMetDefault()
@@ -655,9 +655,9 @@ func (s *Server) seedOrchestrationTools() {
 	s.refreshRecordFactContract()      // record_fact publishes the current contract texts (one-time per flag)
 	s.seedTaskScopeDescription()       // add_task_scope: "coverage scope, not enforced" replaces the authorization-boundary text
 	s.seedListLLMProfilesDescription() // list_llm_profiles: report the global engine default even when saved profiles are empty
-	// Note: pentest's default tool bindings need no migration — BuiltinToolSeeds already seeds
+	// Note: tech research's default tool bindings need no migration — BuiltinToolSeeds already seeds
 	// list_assets/insert_assets/report_finding/list_findings/list_companies together with
-	// pentest at fresh initialization (no old DBs exist in this project, so no migration).
+	// tech research at fresh initialization (no old DBs exist in this project, so no migration).
 }
 
 // oldListLLMProfilesDescription is the list_llm_profiles description originally
@@ -1092,7 +1092,7 @@ func (s *Server) seedPlannerDefaultBindings() {
 
 // seedPlannerListAssetsBinding adds "planner" to list_assets's binding ONCE
 // (guarded by a settings flag), so existing DBs — whose list_assets row was seeded
-// as auto/pentest-only — also let the planner query the asset store by DSL. Fresh
+// as auto/tech research-only — also let the planner query the asset store by DSL. Fresh
 // DBs already get it via PlannerTools(); this only backfills without overriding a
 // user unbind.
 func (s *Server) seedPlannerListAssetsBinding() {
@@ -1164,15 +1164,15 @@ func (s *Server) seedWorkerReadToolsUnbind() {
 // Fresh DBs already have them via WorkerTools() and this is a harmless no-op there.
 // One-shot + flag-guarded so a user who later deliberately unbinds them isn't overridden.
 // seedTaskCredentialBindings binds the task-credential tools onto worker and
-// pentest ONCE (guarded by a settings flag), so existing DBs seeded before #3
-// still get them — fresh DBs already have them via WorkerTools()/the pentest
+// tech research ONCE (guarded by a settings flag), so existing DBs seeded before #3
+// still get them — fresh DBs already have them via WorkerTools()/the tech research
 // catalog seed. A user who deliberately unbinds them is not overridden.
 func (s *Server) seedTaskCredentialBindings() {
 	const flag = "task_credential_bindings_v1"
 	if v, _, _ := s.m.pg.GetSetting(flag); v == "true" {
 		return
 	}
-	for _, agentKey := range []string{"worker", "pentest"} {
+	for _, agentKey := range []string{"worker", "tech_research"} {
 		if err := s.m.pg.AddAgentToToolBinding(agentKey, []string{"save_task_credential", "list_task_credentials"}); err != nil {
 			log.Printf("[%s] task-credential default binding failed: %v", agentKey, err)
 			return // flag not set; retried on next startup

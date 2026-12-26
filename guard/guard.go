@@ -19,8 +19,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/Autumn-27/artex/intercept"
 	"github.com/Autumn-27/norma/hook"
+	"github.com/jr55go/Artie/intercept"
 )
 
 // AuditEntry records one gated tool call.
@@ -43,7 +43,7 @@ type Guard struct {
 	gate        targetGate             // the target gate; nil without an interceptor
 }
 
-// New creates a Guard without user-configured intercept rules (used for pentest
+// New creates a Guard without user-configured intercept rules (used for tech research
 // tasks where the Interceptor is not yet available).
 func New() *Guard { return newGuard(nil) }
 
@@ -423,7 +423,7 @@ func TargetBlockMessage(res intercept.TargetResult) string {
 		}
 		reason = "target " + target + ": " + reason
 	}
-	msg := "[ARTEX platform control, not target defense] " + res.Code + ": " + reason + ". " + targetGuidance[res.Code]
+	msg := "[Artie platform control, not target defense] " + res.Code + ": " + reason + ". " + targetGuidance[res.Code]
 	if res.Code == intercept.TargetDenied && !strings.Contains(res.Reason, "timed out") && !strings.Contains(res.Reason, "wait bound") {
 		// A structured hint so the worker corrects the call on the first retry
 		// instead of repeating the same denied one (issue #1688). Timeout and
@@ -433,11 +433,11 @@ func TargetBlockMessage(res intercept.TargetResult) string {
 	return msg
 }
 
-// systemBlockMessage frames an intercept block as an ARTEX platform-governance
+// systemBlockMessage frames an intercept block as an Artie platform-governance
 // decision so the agent does not mistake it for a target-side defense.
 //
 // The bare reasons ("this tool is forbidden" / "user rejected") read exactly like a WAF/403 on
-// the target, so a pentest agent's instinct is to bypass them — rewrite the
+// the target, so a tech research agent's instinct is to bypass them — rewrite the
 // command, swap the payload, re-encode, retry. That is both futile (the platform
 // blocks the class of action, not one string) and wrong (it's a policy decision,
 // not an obstacle to defeat). This prefix states plainly that the block comes
@@ -446,7 +446,7 @@ func TargetBlockMessage(res intercept.TargetResult) string {
 // Audit/history rows keep the raw reason (see Interceptor.Log); only the
 // model-facing tool_result carries this framing.
 func systemBlockMessage(reason string) string {
-	return "[ARTEX platform control, not target defense] This call was intercepted by the platform. " +
+	return "[Artie platform control, not target defense] This call was intercepted by the platform. " +
 		"Reason: " + capBlockReason(reason) + ". This operation is forbidden."
 }
 

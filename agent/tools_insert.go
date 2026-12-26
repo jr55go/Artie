@@ -10,9 +10,9 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/Autumn-27/artex/db"
-	"github.com/Autumn-27/artex/enrich"
 	actool "github.com/Autumn-27/norma/tool"
+	"github.com/jr55go/Artie/db"
+	"github.com/jr55go/Artie/enrich"
 )
 
 // assetInterceptCandidates extracts the domain/IP/URL candidate strings of an
@@ -278,7 +278,7 @@ func (t *ToolSet) insertAssets() actool.CoreTool {
 			// task_id is authoritatively assigned by the program (worker: SetTaskID) and
 			// not accepted from the model — prevents assets going unattributed or
 			// misattributed due to a missing/wrong model-supplied value. Callers without
-			// a task context (auto/pentest/chat) have t.taskID=0.
+			// a task context (auto/tech research/chat) have t.taskID=0.
 			taskID := t.taskID
 
 			type result struct {
@@ -800,7 +800,7 @@ func (t *ToolSet) WorkerTools() []actool.CoreTool {
 		// Task credentials (#3): reuse user-declared test accounts, record
 		// self-registered ones so they are not forgotten.
 		t.saveTaskCredential(), t.listTaskCredentials(),
-		// Ghidra static analysis (optional sidecar; ARTEX_GHIDRA_URL). The tools
+		// Ghidra static analysis (optional sidecar; ARTIE_GHIDRA_URL). The tools
 		// report "not configured" instead of failing when the service is absent.
 		t.ghidraStatus(), t.ghidraAnalyze(), t.ghidraJob(), t.ghidraFunctions(),
 		t.ghidraDecompile(), t.ghidraStrings(), t.ghidraAttackSurface(),

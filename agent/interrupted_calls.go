@@ -5,8 +5,8 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/Autumn-27/artex/db"
 	"github.com/Autumn-27/norma/llm"
+	"github.com/jr55go/Artie/db"
 )
 
 // interruptedToolResult is the result Norma records for a call that was still

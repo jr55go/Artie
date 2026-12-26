@@ -8,9 +8,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/Autumn-27/artex/db"
-	"github.com/Autumn-27/artex/evidence"
-	"github.com/Autumn-27/artex/sandbox"
+	"github.com/jr55go/Artie/db"
+	"github.com/jr55go/Artie/evidence"
+	"github.com/jr55go/Artie/sandbox"
 )
 
 type noProbe struct{}
@@ -22,7 +22,7 @@ func (noProbe) LatestProbeResponse(string, string, int64) (int, int64, string, b
 // ctf mode wins over the environment that makes the constant gate strict, for its
 // own task only.
 func TestCTFModeGateConstant(t *testing.T) {
-	t.Setenv("ARTEX_GATE_CONSTANT_STRICT", "1")
+	t.Setenv("ARTIE_GATE_CONSTANT_STRICT", "1")
 	ctf, normal := NewToolSet(nil, "worker"), NewToolSet(nil, "worker")
 	ctf.setCTFMode(ctfModeFrom(WithCTFMode(t.Context())))
 	normal.setCTFMode(ctfModeFrom(t.Context()))

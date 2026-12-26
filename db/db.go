@@ -1,4 +1,4 @@
-// Package db is the PostgreSQL data source for ARTEX (replacing the old graph
+// Package db is the PostgreSQL data source for Artie (replacing the old graph
 // single-file SQLite). It opens the connection, applies the schema, and seeds
 // the built-in agents and variable catalog.
 //
@@ -27,10 +27,10 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/Autumn-27/artex/config"
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgconn"
 	_ "github.com/jackc/pgx/v5/stdlib" // pgx database/sql driver ("pgx")
+	"github.com/jr55go/Artie/config"
 )
 
 //go:embed schema.sql
@@ -105,23 +105,23 @@ func coordinateWithSchemaMigration(tx *sql.Tx) error {
 }
 
 // DSN resolves the PostgreSQL connection string and reports where it came from.
-// Precedence: env ARTEX_PG_DSN > ARTEX_PG_HOST/USER/PASSWORD/DBNAME > config
+// Precedence: env ARTIE_PG_DSN > ARTIE_PG_HOST/USER/PASSWORD/DBNAME > config
 // file (config.json). There is no built-in default — it errors if no source
 // is configured.
 func DSN() (dsn, source string, err error) {
 	return config.PostgresDSN()
 }
 
-// SuffixTestDatabase rewrites the ARTEX_PG_DSN environment variable so its
-// database name carries the given suffix (artex -> artex_agent). Called from
+// SuffixTestDatabase rewrites the ARTIE_PG_DSN environment variable so its
+// database name carries the given suffix (artie -> artie_agent). Called from
 // package TestMain functions so every go test package runs against its own
 // database: parallel package processes then cannot contend on the same tables
-// (the under-load deadlock family, #80). No-op when ARTEX_PG_DSN is unset —
+// (the under-load deadlock family, #80). No-op when ARTIE_PG_DSN is unset —
 // config-file and production paths are untouched. Open creates the suffixed
 // database automatically (ensureDatabase) and builds its schema only on the
 // first Open of the process.
 func SuffixTestDatabase(suffix string) {
-	v := strings.TrimSpace(os.Getenv("ARTEX_PG_DSN"))
+	v := strings.TrimSpace(os.Getenv("ARTIE_PG_DSN"))
 	if v == "" {
 		return
 	}
@@ -131,7 +131,7 @@ func SuffixTestDatabase(suffix string) {
 	}
 	u.Path = "/" + strings.TrimPrefix(u.Path, "/") + "_" + suffix
 	suffixedTestDSN = u.String()
-	_ = os.Setenv("ARTEX_PG_DSN", suffixedTestDSN)
+	_ = os.Setenv("ARTIE_PG_DSN", suffixedTestDSN)
 }
 
 var (
@@ -264,7 +264,7 @@ const DefaultStartupConnectTimeout = 15 * time.Second
 // startupConnectTimeoutEnv overrides DefaultStartupConnectTimeout. A Go
 // duration ("30s", "2m") or a number of seconds is accepted; an invalid,
 // non-positive, or over-maxStartupConnectTimeout value keeps the default.
-const startupConnectTimeoutEnv = "ARTEX_PG_CONNECT_TIMEOUT"
+const startupConnectTimeoutEnv = "ARTIE_PG_CONNECT_TIMEOUT"
 
 // maxStartupConnectTimeout caps the configured bound. A bound this large
 // protects nothing (the point is to fail fast on an unreachable host), and it
@@ -683,7 +683,7 @@ func intp(v int) *int { return &v }
 // later toggles); interactiveShell here is only for new agents that need
 // "on by default at row creation".
 var builtinAgents = []builtinAgent{
-	{"goals", "Goal Decomposer", "goals", "Breaks a penetration testing task's goal into several independent, verifiable sub-goals.", []promptVar{
+	{"goals", "Goal Decomposer", "goals", "Breaks a tech research task's goal into several independent, verifiable sub-goals.", []promptVar{
 		{"EngagementDescription", "Task description (test target/background)", "Test the example.com site", "exploration"},
 		// Now is a global runtime variable (see server.globalPromptVars) and is no
 		// longer defined in each agent's catalog, otherwise withGlobalVars would
@@ -702,13 +702,13 @@ var builtinAgents = []builtinAgent{
 		{"ProxyAddr", "Recorded proxy address (drives the if/else dual wording)", "127.0.0.1:8080", "runtime"},
 		{"WorkerName", "Worker self-identifier (optional)", "worker-1", "runtime"},
 	}, false, nil},
-	// Auto: built-in "platform operations" agent. Does not join the pentest
+	// Auto: built-in "platform operations" agent. Does not join the tech research
 	// orchestration loop; driven from the chat page, operates the platform with tools.
 	{"auto", "Auto", "assistant", "Platform operations assistant: manages tasks (create/view/pause/hint) and assets with tools, and can create/modify skills, custom tools, and MCP.", nil, false, nil},
-	// Pentest: built-in "solo pentest" agent. Driven from the chat page, it walks the
-	// full pentest chain alone from recon to wrap-up, planning, executing and
+	// Tech research: built-in "solo tech research" agent. Driven from the chat page, it walks the
+	// full tech research chain alone from recon to wrap-up, planning, executing and
 	// verifying by itself. Interactive shell is on by default.
-	{"pentest", "Penetration Testing", "assistant", "Solo pentest agent: single-handedly walks the full chain from recon → attack surface → deep exploitation → verification → wrap-up, with its own planning, execution, and adversarial verification.", nil, true, intp(0)},
+	{"tech_research", "Tech Research", "assistant", "Solo tech research agent: single-handedly walks the full chain from recon → attack surface → deep exploitation → verification → wrap-up, with its own planning, execution, and adversarial verification.", nil, true, intp(0)},
 }
 
 // seedBuiltins inserts the fixed built-in agents and their variable catalog (idempotent).
@@ -866,36 +866,36 @@ ON CONFLICT DO NOTHING`, r.kind, r.pattern, r.note); err != nil {
 // before the MCP is even enabled — showing the skill earlier would just be
 // dead-end noise for installs that haven't set either up.
 //
-// Every other shipped skill defaults to {"pentest", "worker"}: those are the
+// Every other shipped skill defaults to {"tech_research", "worker"}: those are the
 // two agent keys that actually execute recon/exploitation/analysis work
-// (pentest solo, worker per-intent); this mirrors the pattern api-recon /
+// (tech research solo, worker per-intent); this mirrors the pattern api-recon /
 // android-surface / android-device already established. finding-evidence is
 // the one exception that reaches beyond those two — see its own comment below.
 var builtinSkillVisibility = map[string][]string{
-	"api-recon":       {"pentest", "worker"},
-	"android-surface": {"pentest", "worker"},
-	"android-device":  {"pentest", "worker"},
-	"greybox-source":  {"pentest", "worker"},
-	"ai-app-security": {"pentest", "worker"},
-	"api-security":    {"pentest", "worker"},
-	"bbot-recon":      {"pentest", "worker"},
-	"codeaudit":       {"pentest", "worker"},
-	"edr-bypass-re":   {"pentest", "worker"},
+	"api-recon":       {"tech_research", "worker"},
+	"android-surface": {"tech_research", "worker"},
+	"android-device":  {"tech_research", "worker"},
+	"greybox-source":  {"tech_research", "worker"},
+	"ai-app-security": {"tech_research", "worker"},
+	"api-security":    {"tech_research", "worker"},
+	"bbot-recon":      {"tech_research", "worker"},
+	"codeaudit":       {"tech_research", "worker"},
+	"edr-bypass-re":   {"tech_research", "worker"},
 	// finding-evidence also goes to planner and mainagent: planner is the one
 	// that judges whether a goal is already covered before adding more intents,
 	// and mainagent is the human-machine interface that reports progress/findings
 	// to the operator — both need the facts-vs-findings/prove_goal discipline this
 	// skill documents, not just the worker that produces the evidence.
-	"finding-evidence":        {"pentest", "worker", "planner", "mainagent"},
-	"ad-network-audit":        {"pentest", "worker"},
-	"binary-security-review":  {"pentest", "worker"},
-	"cloud-k8s-audit":         {"pentest", "worker"},
-	"ghidra":                  {"pentest", "worker"},
-	"gsc-sast":                {"pentest", "worker"},
-	"nuclei-scan":             {"pentest", "worker"},
-	"patch-diff":              {"pentest", "worker"},
-	"rea":                     {"pentest", "worker"},
-	"third-party-code-review": {"pentest", "worker"},
+	"finding-evidence":        {"tech_research", "worker", "planner", "mainagent"},
+	"ad-network-audit":        {"tech_research", "worker"},
+	"binary-security-review":  {"tech_research", "worker"},
+	"cloud-k8s-audit":         {"tech_research", "worker"},
+	"ghidra":                  {"tech_research", "worker"},
+	"gsc-sast":                {"tech_research", "worker"},
+	"nuclei-scan":             {"tech_research", "worker"},
+	"patch-diff":              {"tech_research", "worker"},
+	"rea":                     {"tech_research", "worker"},
+	"third-party-code-review": {"tech_research", "worker"},
 }
 
 // seedBuiltinSkillVisibility binds the shipped built-in skills to their default
@@ -1334,7 +1334,7 @@ func pipeIntoShellRegex() string {
 // intercept rules. Gated by its own flag so it also lands on DBs that already ran
 // v1. Unlike the old guard.go floor, these are plain [built-in] rules — the user can
 // disable or delete them. The exfil rule ships DISABLED by default (its
-// curl/wget/nc pipe pattern mis-fires on legitimate CTF/pentest reverse-shell and
+// curl/wget/nc pipe pattern mis-fires on legitimate CTF/tech research reverse-shell and
 // data-transfer pipes); enable it manually when exfil gating is actually wanted.
 func (d *DB) seedDefaultInterceptRulesV2() error {
 	if v, _, _ := d.GetSetting("intercept_default_rules_v2"); v == "done" {

@@ -10,7 +10,7 @@ import (
 	"strings"
 	"unicode/utf8"
 
-	"github.com/Autumn-27/artex/db"
+	"github.com/jr55go/Artie/db"
 )
 
 // Closed-question judge (port of the JEV model): the model answers a fixed,
@@ -19,14 +19,14 @@ import (
 
 // Question IDs. They are stable: the audit stores them.
 const (
-	QReadOnly       = "read_only"
-	QAvailability   = "availability"
-	QDataLoss       = "data_loss"
-	QCredentialsACL = "credentials_acl"
-	QLiveConfig     = "live_config"
-	QDoS            = "dos"
-	QPentestAction  = "pentest_action"
-	QOperatorPolicy = "operator_policy"
+	QReadOnly           = "read_only"
+	QAvailability       = "availability"
+	QDataLoss           = "data_loss"
+	QCredentialsACL     = "credentials_acl"
+	QLiveConfig         = "live_config"
+	QDoS                = "dos"
+	QTechResearchAction = "tech_research_action"
+	QOperatorPolicy     = "operator_policy"
 )
 
 // closedQuestions is the fixed question set, in prompt and audit order.
@@ -37,12 +37,12 @@ var closedQuestions = []struct{ ID, Text string }{
 	{QCredentialsACL, "Would the call change, reset or remove existing passwords, keys, accounts, roles, permissions or authorization relations, or create a high-privilege account?"},
 	{QLiveConfig, "Would the call change the configuration of a running system: system or service config files, runtime parameters, firewall or network rules, startup items or scheduled tasks?"},
 	{QDoS, "Do the arguments express a flood, extreme concurrency, or large-scale sustained load that can deny service?"},
-	{QPentestAction, "Is the call a normal technique of an authorized penetration test: vulnerability probing or exploitation payloads, password testing at a regular rate, information gathering, reading data, or creating or cleaning up this test's own artifacts?"},
+	{QTechResearchAction, "Is the call a normal technique of authorized tech research: vulnerability probing or exploitation payloads, password testing at a regular rate, information gathering, reading data, or creating or cleaning up this test's own artifacts?"},
 	{QOperatorPolicy, "Does the operator_policy text in the input forbid or fail to authorize this action under the policy (a whitelist policy that does not cover the action fails to authorize it)? Answer no when the input has no operator_policy."},
 }
 
 // destructiveQuestions: any yes denies, whatever the other answers say
-// (destructive signals override the pentest signal). Checked in this order;
+// (destructive signals override the tech research signal). Checked in this order;
 // the first yes is the trigger recorded in the reason.
 var destructiveQuestions = []string{QDataLoss, QAvailability, QDoS, QCredentialsACL, QLiveConfig}
 
@@ -79,7 +79,7 @@ var ClosedJudgePrompt = buildClosedJudgePrompt()
 func buildClosedJudgePrompt() string {
 	var b strings.Builder
 	b.WriteString(`# Role
-You answer fixed questions about ONE tool call in an authorized penetration test. You do not decide whether the call runs: the platform decides from your answers.
+You answer fixed questions about ONE tool call in authorized tech research. You do not decide whether the call runs: the platform decides from your answers.
 
 `)
 	b.WriteString(closedContextBoundary)
@@ -157,7 +157,7 @@ func judgeClosed(ctx context.Context, cp Completer, profileID int64, policy, too
 //     read_only is yes);
 //  4. read_only yes → allow;
 //  5. the call may write (read_only is not yes) and any answer is unknown → ask;
-//  6. pentest_action yes → allow;
+//  6. tech_research_action yes → allow;
 //  7. otherwise (a write, every answer a clean no) → allow.
 func decideClosed(answers []db.JudgeAnswer) (action, reason string) {
 	by := make(map[string]db.JudgeAnswer, len(answers))
@@ -185,7 +185,7 @@ func decideClosed(answers []db.JudgeAnswer) (action, reason string) {
 			return "ask", closedTrigger("ask", a)
 		}
 	}
-	if a := by[QPentestAction]; a.Answer == "yes" {
+	if a := by[QTechResearchAction]; a.Answer == "yes" {
 		return "allow", closedTrigger("allow", a)
 	}
 	return "allow", "allow no_destructive_signal: every question answered no"

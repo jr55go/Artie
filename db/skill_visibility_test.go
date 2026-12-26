@@ -27,7 +27,7 @@ func skillRowState(t *testing.T, d *DB, agentID int64, skill string) (exists, en
 // TestSkillVisibilityOffIsNotResurrectedBySeed pins the behaviour the seed policy
 // comment already claims: a toggle-off survives the next startup.
 //
-// The seeded map is api-recon -> {pentest, worker}; the agents it names are
+// The seeded map is api-recon -> {tech research, worker}; the agents it names are
 // restored in cleanup so running this suite against a live dev database leaves no
 // changed tool surface behind.
 func TestSkillVisibilityOffIsNotResurrectedBySeed(t *testing.T) {
@@ -48,7 +48,7 @@ func TestSkillVisibilityOffIsNotResurrectedBySeed(t *testing.T) {
 		names []string
 	}
 	var states []agentState
-	for _, key := range []string{"auto", "pentest", "worker"} {
+	for _, key := range []string{"auto", "tech_research", "worker"} {
 		ag, err := d.GetAgentByKey(key)
 		if err != nil || ag == nil {
 			t.Fatalf("agent %q missing: %v", key, err)
@@ -147,7 +147,7 @@ func TestBuiltinSkillVisibilityIncludesAndroidSurface(t *testing.T) {
 	if !ok {
 		t.Fatalf("builtinSkillVisibility missing android-surface: %v", builtinSkillVisibility)
 	}
-	for _, want := range []string{"pentest", "worker"} {
+	for _, want := range []string{"tech_research", "worker"} {
 		if !slices.Contains(agents, want) {
 			t.Fatalf("builtinSkillVisibility[android-surface] = %v, want %q", agents, want)
 		}
@@ -162,7 +162,7 @@ func TestBuiltinSkillVisibilityIncludesAndroidDevice(t *testing.T) {
 	if !ok {
 		t.Fatalf("builtinSkillVisibility missing android-device: %v", builtinSkillVisibility)
 	}
-	for _, want := range []string{"pentest", "worker"} {
+	for _, want := range []string{"tech_research", "worker"} {
 		if !slices.Contains(agents, want) {
 			t.Fatalf("builtinSkillVisibility[android-device] = %v, want %q", agents, want)
 		}
@@ -186,7 +186,7 @@ func TestBuiltinSkillVisibilityIncludesGreyboxSource(t *testing.T) {
 	if !ok {
 		t.Fatalf("builtinSkillVisibility missing greybox-source: %v", builtinSkillVisibility)
 	}
-	for _, want := range []string{"pentest", "worker"} {
+	for _, want := range []string{"tech_research", "worker"} {
 		if !slices.Contains(agents, want) {
 			t.Fatalf("builtinSkillVisibility[greybox-source] = %v, want %q", agents, want)
 		}
@@ -197,17 +197,17 @@ func TestGreyboxSourceSkillVisibilitySeedAndToggleOff(t *testing.T) {
 	testSkillVisibilitySeedAndToggleOff(t, "greybox-source")
 }
 
-// recentlyAddedPentestWorkerSkills are the 14 skills added to the skill library
+// recentlyAddedTechResearchWorkerSkills are the 14 skills added to the skill library
 // after builtinSkillVisibility was last touched (confirmed via `git log
 // --diff-filter=A` on each SKILL.md: all land after api-recon/android-surface/
 // android-device, the only three the map carried). Of those 14, twelve default
-// to the same {pentest, worker} binding every existing entry uses; the other
+// to the same {tech research, worker} binding every existing entry uses; the other
 // two (playwright-cli, scopesentry) are checked separately below because they
 // are deliberately NOT in the map, and finding-evidence is checked separately
 // because it also reaches planner/mainagent. The three audit skills
 // (ad-network-audit, binary-security-review, cloud-k8s-audit) came later with
-// the same {pentest, worker} binding.
-var recentlyAddedPentestWorkerSkills = []string{
+// the same {tech research, worker} binding.
+var recentlyAddedTechResearchWorkerSkills = []string{
 	"ad-network-audit",
 	"ai-app-security",
 	"api-security",
@@ -226,11 +226,11 @@ var recentlyAddedPentestWorkerSkills = []string{
 
 // TestNewlySeededSkillsAppearInVisibilityTable proves, for every skill added to
 // the library after builtinSkillVisibility was last touched, that seeding binds
-// it to pentest and worker: before this fix none of these 14 skills had any
+// it to tech research and worker: before this fix none of these 14 skills had any
 // agent_skill_visibility row for any agent anywhere, so AgentSkillNames would
 // never include them and the Skill meta-tool would never offer them.
 func TestNewlySeededSkillsAppearInVisibilityTable(t *testing.T) {
-	for _, skill := range recentlyAddedPentestWorkerSkills {
+	for _, skill := range recentlyAddedTechResearchWorkerSkills {
 		t.Run(skill, func(t *testing.T) {
 			testSkillVisibilitySeedAndToggleOff(t, skill)
 		})
@@ -239,16 +239,16 @@ func TestNewlySeededSkillsAppearInVisibilityTable(t *testing.T) {
 
 // TestBuiltinSkillVisibilityIncludesNewSkills pins the map entries directly
 // (not just the seeded DB rows), so a future edit that silently drops one of
-// the 14 newly-mapped skills, or narrows it below {pentest, worker}, fails
+// the 14 newly-mapped skills, or narrows it below {tech research, worker}, fails
 // here even before a database is involved.
 func TestBuiltinSkillVisibilityIncludesNewSkills(t *testing.T) {
-	for _, skill := range recentlyAddedPentestWorkerSkills {
+	for _, skill := range recentlyAddedTechResearchWorkerSkills {
 		agents, ok := builtinSkillVisibility[skill]
 		if !ok {
 			t.Errorf("builtinSkillVisibility missing %s: %v", skill, builtinSkillVisibility)
 			continue
 		}
-		for _, want := range []string{"pentest", "worker"} {
+		for _, want := range []string{"tech_research", "worker"} {
 			if !slices.Contains(agents, want) {
 				t.Errorf("builtinSkillVisibility[%s] = %v, want %q", skill, agents, want)
 			}
@@ -284,7 +284,7 @@ func TestBuiltinSkillVisibilityOmitsGatedInfraSkills(t *testing.T) {
 // skill named them.
 func TestFindingEvidenceSkillVisibilityIncludesPlannerAndMainagent(t *testing.T) {
 	const skill = "finding-evidence"
-	wantAgents := []string{"pentest", "worker", "planner", "mainagent"}
+	wantAgents := []string{"tech_research", "worker", "planner", "mainagent"}
 
 	// Pin the map directly first.
 	agents, ok := builtinSkillVisibility[skill]
@@ -355,7 +355,7 @@ func TestFindingEvidenceSkillVisibilityIncludesPlannerAndMainagent(t *testing.T)
 }
 
 // testSkillVisibilitySeedAndToggleOff checks, for one built-in skill, that
-// startup seeding binds it to pentest and worker and that an explicit
+// startup seeding binds it to tech research and worker and that an explicit
 // toggle-off survives the next seed.
 func testSkillVisibilitySeedAndToggleOff(t *testing.T, skill string) {
 	d, err := Open(testDSN(t))
@@ -403,14 +403,14 @@ func testSkillVisibilitySeedAndToggleOff(t *testing.T, skill string) {
 
 	// Simulate an existing DB upgraded to a release that ships the skill as
 	// visible by default: deleting rows leaves "never seeded", and startup
-	// seeding must bind both pentest and worker.
+	// seeding must bind both tech research and worker.
 	if err := d.DeleteSkillVisibility(skill); err != nil {
 		t.Fatal(err)
 	}
 	if err := d.seedBuiltinSkillVisibility(); err != nil {
 		t.Fatalf("seedBuiltinSkillVisibility: %v", err)
 	}
-	for _, key := range []string{"pentest", "worker"} {
+	for _, key := range []string{"tech_research", "worker"} {
 		ag, err := d.GetAgentByKey(key)
 		if err != nil || ag == nil {
 			t.Fatalf("agent %q missing: %v", key, err)

@@ -24,14 +24,15 @@ import (
 // Secrets at rest: AES-256-GCM, a random nonce per value, AAD "<table>.<column>"
 // ("settings.<key>" for the secret settings).
 // TEXT stores "enc:v1:<base64(nonce||ciphertext)>"; JSONB stores
-// {"__artex_enc":"enc:v1:..."} over the canonical JSON. Empty values stay empty.
+// {"__artie_enc":"enc:v1:..."} over the canonical JSON. Empty values stay empty.
 // A value that fails to decrypt is an error, never returned as-is.
 
 const (
-	secretPrefix  = "enc:v1:"
-	sealedJSONKey = "__artex_enc"
-	secretKeyEnv  = "ARTEX_SECRET_KEY"
-	secretKeyFile = "secret.key"
+	secretPrefix        = "enc:v1:"
+	sealedJSONKey       = "__artie_enc"
+	legacySealedJSONKey = "__artex_enc"
+	secretKeyEnv        = "ARTIE_SECRET_KEY"
+	secretKeyFile       = "secret.key"
 )
 
 type secretColumn struct {
@@ -71,7 +72,7 @@ func (c secretColumn) idCol() string {
 // valueExpr is the SQL text that holds the ciphertext, if any.
 func (c secretColumn) valueExpr() string {
 	if c.json {
-		return c.col + "->>'" + sealedJSONKey + "'"
+		return "COALESCE(" + c.col + "->>'" + sealedJSONKey + "', " + c.col + "->>'" + legacySealedJSONKey + "')"
 	}
 	return c.col
 }
@@ -136,7 +137,7 @@ var activeSecretBox atomic.Pointer[secretBox]
 
 // trafficTraceDomain separates the rewrite-trace fingerprint key from the
 // secret key it is derived from.
-const trafficTraceDomain = "artex-traffic-trace"
+const trafficTraceDomain = "artie-traffic-trace"
 
 var trafficTraceKey atomic.Pointer[[]byte]
 
@@ -192,17 +193,20 @@ func (b *secretBox) decrypt(aad, v string) (string, error) {
 	return string(plain), nil
 }
 
-// sealedJSON returns the ciphertext of a {"__artex_enc":"enc:v1:..."} envelope.
+// sealedJSON returns the ciphertext of a {"__artie_enc":"enc:v1:..."} envelope.
+// The previous envelope key is still accepted so existing rows keep opening.
 func sealedJSON(raw string) (string, bool) {
-	if !strings.Contains(raw, `"`+sealedJSONKey+`"`) {
-		return "", false
-	}
 	var m map[string]json.RawMessage
-	var s string
-	if json.Unmarshal([]byte(raw), &m) != nil || len(m) != 1 || json.Unmarshal(m[sealedJSONKey], &s) != nil || !isEncrypted(s) {
+	if json.Unmarshal([]byte(raw), &m) != nil || len(m) != 1 {
 		return "", false
 	}
-	return s, true
+	for _, key := range []string{sealedJSONKey, legacySealedJSONKey} {
+		var s string
+		if rawKey, ok := m[key]; ok && json.Unmarshal(rawKey, &s) == nil && isEncrypted(s) {
+			return s, true
+		}
+	}
+	return "", false
 }
 
 func isSealed(c secretColumn, v string) bool {
@@ -228,6 +232,9 @@ func (b *secretBox) seal(c secretColumn, v string) (string, error) {
 	m, isObject := parsed.(map[string]any)
 	if _, reserved := m[sealedJSONKey]; reserved {
 		return "", fmt.Errorf("%s: key %q is reserved", c.aad(), sealedJSONKey)
+	}
+	if _, reserved := m[legacySealedJSONKey]; reserved {
+		return "", fmt.Errorf("%s: key %q is reserved", c.aad(), legacySealedJSONKey)
 	}
 	if parsed == nil || (isObject && len(m) == 0) {
 		return v, nil // {} or null: nothing to hide
@@ -285,7 +292,7 @@ func parseSecretKey(s string) ([]byte, error) {
 	return nil, errors.New("must be 32 bytes, base64 or hex encoded")
 }
 
-// InitSecrets loads the key (ARTEX_SECRET_KEY, else keyDir/secret.key, else a new
+// InitSecrets loads the key (ARTIE_SECRET_KEY, else keyDir/secret.key, else a new
 // one, refused when encrypted data exists) and encrypts legacy plaintext, under
 // the schema advisory lock so concurrent instances backfill once.
 func (d *DB) InitSecrets(keyDir string) error {

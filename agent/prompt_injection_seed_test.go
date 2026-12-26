@@ -23,12 +23,12 @@ func TestInjectionTailSurvivesPromptOverride(t *testing.T) {
 	SetPromptOverride(func(string) (string, bool) { return "BARE BODY", true })
 
 	content := map[string]string{
-		"worker":    workerSystem("", "", "/data", "/run"),
-		"mainagent": mainAgentSystem("goal", "/data", "/work"),
-		"auto":      chatSystem("auto", "/data", "/work"),
-		"pentest":   chatSystem("pentest", "/data", "/work"),
-		"reporter":  chatSystem("reporter", "/data", "/work"),
-		"custom":    chatSystem("custom-assistant", "/data", "/work"),
+		"worker":        workerSystem("", "", "/data", "/run"),
+		"mainagent":     mainAgentSystem("goal", "/data", "/work"),
+		"auto":          chatSystem("auto", "/data", "/work"),
+		"tech_research": chatSystem("tech_research", "/data", "/work"),
+		"reporter":      chatSystem("reporter", "/data", "/work"),
+		"custom":        chatSystem("custom-assistant", "/data", "/work"),
 	}
 	for role, sys := range content {
 		if !strings.HasPrefix(sys, "BARE BODY") {
@@ -69,12 +69,12 @@ func TestInjectionTailNotDuplicated(t *testing.T) {
 
 	render := func() map[string]string {
 		return map[string]string{
-			"worker":    workerSystem("", "", "/data", "/run"),
-			"mainagent": mainAgentSystem("goal", "/data", "/work"),
-			"auto":      chatSystem("auto", "/data", "/work"),
-			"pentest":   chatSystem("pentest", "/data", "/work"),
-			"reporter":  chatSystem("reporter", "/data", "/work"),
-			"custom":    chatSystem("custom-assistant", "/data", "/work"),
+			"worker":        workerSystem("", "", "/data", "/run"),
+			"mainagent":     mainAgentSystem("goal", "/data", "/work"),
+			"auto":          chatSystem("auto", "/data", "/work"),
+			"tech_research": chatSystem("tech_research", "/data", "/work"),
+			"reporter":      chatSystem("reporter", "/data", "/work"),
+			"custom":        chatSystem("custom-assistant", "/data", "/work"),
 		}
 	}
 

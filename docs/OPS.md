@@ -1,20 +1,20 @@
-# ARTEX operations
+# Artie operations
 
 ## 1. Startup
 
 Docker (recommended):
 
 ```bash
-cp .env.example .env          # set POSTGRES_PASSWORD and ARTEX_RUNNER_TOKEN; optionally an LLM key
-docker compose build artex artex-runner
-docker compose --profile build-only build artex-worker artex-egress-proxy
+cp .env.example .env          # set POSTGRES_PASSWORD and ARTIE_RUNNER_TOKEN; optionally an LLM key
+docker compose build artie artie-runner
+docker compose --profile build-only build artie-worker artie-egress-proxy
 docker compose up -d
-docker compose logs artex | grep "Setup token"
+docker compose logs artie | grep "Setup token"
 ```
 
-The `--profile build-only` build is required: `artex-worker` and `artex-egress-proxy` are
+The `--profile build-only` build is required: `artie-worker` and `artie-egress-proxy` are
 build-only services the runner instantiates per task, and a plain `docker compose up -d --build`
-skips them (the first task then fails with `No such image: artex-egress-proxy:local`, #900).
+skips them (the first task then fails with `No such image: artie-egress-proxy:local`, #900).
 
 Open `http://localhost:8787`. The first visit to `/setup` asks for the one-time setup
 token printed to the server's startup console (stderr). Compose collects this
@@ -25,7 +25,7 @@ startup logs or screenshots.
 From source (no embedded UI):
 
 ```bash
-go run ./cmd/artex                       # backend only, 127.0.0.1:8787
+go run ./cmd/artie                       # backend only, 127.0.0.1:8787
 cd web && npm run dev                    # UI on :5173, /api proxied to the backend
 # or: ./dev.sh                           # both, plus the traffic proxy on :8788
 ```
@@ -39,26 +39,26 @@ boundary and trusted proxies. No password or token value is ever logged there.
 
 | Setting | Resolution order | Code |
 | --- | --- | --- |
-| Config file | `ARTEX_CONFIG` → `./config.json` → `config.json` next to the binary | `config.Path` |
-| PostgreSQL DSN | `ARTEX_PG_DSN` → `ARTEX_PG_HOST` / `ARTEX_PG_PORT` / `ARTEX_PG_USER` / `ARTEX_PG_PASSWORD` / `ARTEX_PG_DBNAME` / `ARTEX_PG_SSLMODE` → `database.dsn` → assembled `host/port/user/password/dbname` | `config.PostgresDSN` |
-| Skill directory | `ARTEX_SKILL_DIR` → `skill_dir` → `<binary dir>/skills` | `config.SkillDir` |
-| JWT / secret key directory | `ARTEX_JWT_KEY_DIR` → `<binary dir>` when `jwt.key` or `secret.key` is already there (installs from before `keys/` was the default) → `<binary dir>/keys` (never the browsable data dir) | `config.KeyDir` |
-| Secret encryption key | `ARTEX_SECRET_KEY` → `<key dir>/secret.key` → newly generated key file | `db.InitSecrets` |
-| Noise profile | `ARTEX_NOISE_PROFILE` (`off` default; `quiet`, `balanced`, `aggressive`), also settable in UI | `egress.ProfileFromEnv` |
-| Untrusted-output boundary | on by default; `ARTEX_UNTRUSTED_BOUNDARY=0\|false\|off\|no` disables it | `agent/untrusted_boundary.go` |
-| Persistent Python of the workers (`py_exec`) | on by default; `ARTEX_PY_EXEC=0\|false\|off\|no` removes the tool; the **Tools** page of the panel (`PUT /api/tools/py_exec`) can also switch it off or take it from the worker, the only agent that can have it | `agent/py_exec.go` |
-| Trusted proxies for login rate limit | `ARTEX_TRUSTED_PROXIES` (comma-separated IPs/CIDRs; empty trusts none) | `server.ParseTrustedProxies` |
-| Target user agent | `ARTEX_TARGET_USER_AGENT` (applied by non-`off` noise profiles) | `egress.ProfileByName` |
-| Target backoff | on by default with traffic capture; `ARTEX_TARGET_BACKOFF=0\|false\|off\|no` disables it | `egress.NewBackoff` |
-| Not-found storm | `ARTEX_NOT_FOUND_STORM` (`400` default; `0` or `off` disables it) | `traffic.NotFoundStorm` |
-| Planner heartbeat floor | `ARTEX_MIN_PLAN_HEARTBEAT_S` (`600` default, at least `60`): the shortest `plan_heartbeat_seconds` a task gets. A task that sets none keeps 600 | `db.MinPlanHeartbeatSeconds` |
-| Stall escalation | off by default. `escalation_llm_profile_id` of the task (`0` = off for this task) -> `ARTEX_ESCALATION_LLM_PROFILE` (profile id, else exact name). Once the last `ARTEX_ESCALATION_AFTER_STALLS` (`2` default, `1` to `20`) finished intents of a task gave no verified fact or capability and no finding, its new worker runs use that profile, until an intent gives one again. A profile that is missing, cooling down or failing leaves the run on its normal profile. Each change is an `llm_switch` activity of the task | `server/stall_escalation.go` |
-| Budgets | `ARTEX_TASK_BUDGET_TOKENS` / `_TURNS`, `ARTEX_INTENT_BUDGET_TOKENS` / `_TURNS` | `agent/budget.go` |
-| World model sidecar | `ARTEX_JEPA_MODE` (`off` default; `shadow`, `active`; any other value is a startup error), `ARTEX_JEPA_URL` and `ARTEX_JEPA_TOKEN` (required unless `off`; a token holding `$(` or `${` is a startup error), `ARTEX_JEPA_TIMEOUT` (`25ms`, `1ms` to `1s`), `ARTEX_JEPA_TAU_SURPRISE` (`1`) / `ARTEX_JEPA_TAU_UNCERTAIN` (`0.5`); see `docs/jepa.md` | `jepa.FromEnv` |
-| World model transition archive | `ARTEX_JEPA_RECORD` (`false` default; `true` appends to `<data dir>/jepa/transitions-YYYYMMDD.jsonl`, in every mode including `off` when set explicitly) | `jepa.FromEnv` |
-| Tool projection (tool RAG) | off by default in every task mode, `ctf` included; `ARTEX_TOOL_RAG=1\|true\|on\|yes` turns it on. A worker or planner with 20 tools or more then gets its essential and execution tools, its deferred and MCP tools, every custom tool, and the `ARTEX_TOOL_RAG_TOPK` (`12` default) other built-in tools that match its goal and intent best. This saves input tokens on each turn; a built-in tool that matches badly stays out of sight for that run | `agent/toolrag.go` |
-| OpenTelemetry traces | off unless `OTEL_EXPORTER_OTLP_ENDPOINT` or `OTEL_EXPORTER_OTLP_TRACES_ENDPOINT` is set (Compose passes these from `.env`); `OTEL_SDK_DISABLED=true` always wins. OTLP/HTTP only (`http/protobuf`, usually port 4318): a gRPC endpoint (port 4317, `OTEL_EXPORTER_OTLP_PROTOCOL=grpc`) does not work. Exports one `chat {model}` span per LLM call and one `execute_tool {tool}` span per catalog tool call. `OTEL_EXPORTER_OTLP_HEADERS`, `OTEL_RESOURCE_ATTRIBUTES` and `OTEL_SERVICE_NAME` (`artex`) apply as usual. Reply text and tool arguments/results only with `OTEL_INSTRUMENTATION_GENAI_CAPTURE_CONTENT=SPAN_ONLY` or `SPAN_AND_EVENT` (`NO_CONTENT` default); model reasoning also needs `ARTEX_OTEL_CAPTURE_REASONING=true`. Attribute values capped by `OTEL_ATTRIBUTE_VALUE_LENGTH_LIMIT` (`16384` when unset or invalid) | `telemetry.Init` |
-| Live model judge test | `ARTEX_REVIEW_LIVE_CONFIG` (opt-in integration test only) | `server/intercept_live_test.go` |
+| Config file | `ARTIE_CONFIG` → `./config.json` → `config.json` next to the binary | `config.Path` |
+| PostgreSQL DSN | `ARTIE_PG_DSN` → `ARTIE_PG_HOST` / `ARTIE_PG_PORT` / `ARTIE_PG_USER` / `ARTIE_PG_PASSWORD` / `ARTIE_PG_DBNAME` / `ARTIE_PG_SSLMODE` → `database.dsn` → assembled `host/port/user/password/dbname` | `config.PostgresDSN` |
+| Skill directory | `ARTIE_SKILL_DIR` → `skill_dir` → `<binary dir>/skills` | `config.SkillDir` |
+| JWT / secret key directory | `ARTIE_JWT_KEY_DIR` → `<binary dir>` when `jwt.key` or `secret.key` is already there (installs from before `keys/` was the default) → `<binary dir>/keys` (never the browsable data dir) | `config.KeyDir` |
+| Secret encryption key | `ARTIE_SECRET_KEY` → `<key dir>/secret.key` → newly generated key file | `db.InitSecrets` |
+| Noise profile | `ARTIE_NOISE_PROFILE` (`off` default; `quiet`, `balanced`, `aggressive`), also settable in UI | `egress.ProfileFromEnv` |
+| Untrusted-output boundary | on by default; `ARTIE_UNTRUSTED_BOUNDARY=0\|false\|off\|no` disables it | `agent/untrusted_boundary.go` |
+| Persistent Python of the workers (`py_exec`) | on by default; `ARTIE_PY_EXEC=0\|false\|off\|no` removes the tool; the **Tools** page of the panel (`PUT /api/tools/py_exec`) can also switch it off or take it from the worker, the only agent that can have it | `agent/py_exec.go` |
+| Trusted proxies for login rate limit | `ARTIE_TRUSTED_PROXIES` (comma-separated IPs/CIDRs; empty trusts none) | `server.ParseTrustedProxies` |
+| Target user agent | `ARTIE_TARGET_USER_AGENT` (applied by non-`off` noise profiles) | `egress.ProfileByName` |
+| Target backoff | on by default with traffic capture; `ARTIE_TARGET_BACKOFF=0\|false\|off\|no` disables it | `egress.NewBackoff` |
+| Not-found storm | `ARTIE_NOT_FOUND_STORM` (`400` default; `0` or `off` disables it) | `traffic.NotFoundStorm` |
+| Planner heartbeat floor | `ARTIE_MIN_PLAN_HEARTBEAT_S` (`600` default, at least `60`): the shortest `plan_heartbeat_seconds` a task gets. A task that sets none keeps 600 | `db.MinPlanHeartbeatSeconds` |
+| Stall escalation | off by default. `escalation_llm_profile_id` of the task (`0` = off for this task) -> `ARTIE_ESCALATION_LLM_PROFILE` (profile id, else exact name). Once the last `ARTIE_ESCALATION_AFTER_STALLS` (`2` default, `1` to `20`) finished intents of a task gave no verified fact or capability and no finding, its new worker runs use that profile, until an intent gives one again. A profile that is missing, cooling down or failing leaves the run on its normal profile. Each change is an `llm_switch` activity of the task | `server/stall_escalation.go` |
+| Budgets | `ARTIE_TASK_BUDGET_TOKENS` / `_TURNS`, `ARTIE_INTENT_BUDGET_TOKENS` / `_TURNS` | `agent/budget.go` |
+| World model sidecar | `ARTIE_JEPA_MODE` (`off` default; `shadow`, `active`; any other value is a startup error), `ARTIE_JEPA_URL` and `ARTIE_JEPA_TOKEN` (required unless `off`; a token holding `$(` or `${` is a startup error), `ARTIE_JEPA_TIMEOUT` (`25ms`, `1ms` to `1s`), `ARTIE_JEPA_TAU_SURPRISE` (`1`) / `ARTIE_JEPA_TAU_UNCERTAIN` (`0.5`); see `docs/jepa.md` | `jepa.FromEnv` |
+| World model transition archive | `ARTIE_JEPA_RECORD` (`false` default; `true` appends to `<data dir>/jepa/transitions-YYYYMMDD.jsonl`, in every mode including `off` when set explicitly) | `jepa.FromEnv` |
+| Tool projection (tool RAG) | off by default in every task mode, `ctf` included; `ARTIE_TOOL_RAG=1\|true\|on\|yes` turns it on. A worker or planner with 20 tools or more then gets its essential and execution tools, its deferred and MCP tools, every custom tool, and the `ARTIE_TOOL_RAG_TOPK` (`12` default) other built-in tools that match its goal and intent best. This saves input tokens on each turn; a built-in tool that matches badly stays out of sight for that run | `agent/toolrag.go` |
+| OpenTelemetry traces | off unless `OTEL_EXPORTER_OTLP_ENDPOINT` or `OTEL_EXPORTER_OTLP_TRACES_ENDPOINT` is set (Compose passes these from `.env`); `OTEL_SDK_DISABLED=true` always wins. OTLP/HTTP only (`http/protobuf`, usually port 4318): a gRPC endpoint (port 4317, `OTEL_EXPORTER_OTLP_PROTOCOL=grpc`) does not work. Exports one `chat {model}` span per LLM call and one `execute_tool {tool}` span per catalog tool call. `OTEL_EXPORTER_OTLP_HEADERS`, `OTEL_RESOURCE_ATTRIBUTES` and `OTEL_SERVICE_NAME` (`artie`) apply as usual. Reply text and tool arguments/results only with `OTEL_INSTRUMENTATION_GENAI_CAPTURE_CONTENT=SPAN_ONLY` or `SPAN_AND_EVENT` (`NO_CONTENT` default); model reasoning also needs `ARTIE_OTEL_CAPTURE_REASONING=true`. Attribute values capped by `OTEL_ATTRIBUTE_VALUE_LENGTH_LIMIT` (`16384` when unset or invalid) | `telemetry.Init` |
+| Live model judge test | `ARTIE_REVIEW_LIVE_CONFIG` (opt-in integration test only) | `server/intercept_live_test.go` |
 
 Agent profiles, providers, notifications and other runtime settings live in the database
 and are edited in **System → LLM / Settings / Notify**, not in `config.json`.
@@ -73,7 +73,7 @@ scripts/backup.sh --with-data --keep 30 # also archive the data/ bind mount
 The dump runs inside the `postgres` compose service, so no host `psql` is needed. Restore into an empty database:
 
 ```bash
-gunzip -c backups/artex-db-<ts>.sql.gz | docker compose exec -T postgres \
+gunzip -c backups/artie-db-<ts>.sql.gz | docker compose exec -T postgres \
   sh -c 'exec psql -U "$POSTGRES_USER" -d "$POSTGRES_DB"'
 ```
 
@@ -86,7 +86,7 @@ no down migrations. An older binary refuses to start against a database that has
 migration it does not ship. To roll back an upgrade, take a dump before upgrading,
 then restore that dump into an empty database and start the previous release.
 
-When rehearsing a restore with v0.7.0, keep the ARTEX server stopped if the restored
+When rehearsing a restore with v0.7.0, keep the Artie server stopped if the restored
 tasks and integrations must stay idle. This release has no read-only console mode.
 During startup the server starts the scheduler, restores eligible tasks,
 and starts tool discovery for enabled MCP servers with an empty tool cache.
@@ -98,7 +98,7 @@ copy in a read-only transaction.
 - **`jwt.key`** — signing key for the 7-day HS256 session tokens. Replacing it
   invalidates every existing session; all users must log in again. Existing key files
   are never overwritten by startup (`loadOrCreateJWTKey`).
-- **`secret.key`** (or `ARTEX_SECRET_KEY`) — AES-256-GCM key for API keys, MCP env,
+- **`secret.key`** (or `ARTIE_SECRET_KEY`) — AES-256-GCM key for API keys, MCP env,
   task credentials and captured auth headers. Startup never overwrites an existing key.
   If it changes, values sealed under the old key cannot be decrypted (the code returns
   an error rather than leaking ciphertext as plaintext). Re-enter those secrets in the
@@ -130,7 +130,7 @@ Plan a short maintenance window for either rotation.
 - `./scripts/backup.sh --help` — backup options.
 
 When Postgres is not configured, database-dependent tests skip themselves; that is
-expected. Set `ARTEX_PG_DSN` to run them. CI uses `go test -p 1 ./...` because test
+expected. Set `ARTIE_PG_DSN` to run them. CI uses `go test -p 1 ./...` because test
 packages share a Postgres service and use suffixed per-package databases
 (`SuffixTestDatabase`).
 
@@ -141,11 +141,11 @@ example after running unisolated or after an incident):
 
 ```bash
 # With PostgreSQL (re-encrypts all enc:v1:* rows and bumps auth.password_version atomically):
-ARTEX_PG_DSN="$ARTEX_PG_DSN" scripts/rotate-secrets.sh --key-dir ./keys
+ARTIE_PG_DSN="$ARTIE_PG_DSN" scripts/rotate-secrets.sh --key-dir ./keys
 
 # Inside Docker Compose:
-docker compose exec artex /app/scripts/rotate-secrets.sh --key-dir /app/keys --dsn "$ARTEX_PG_DSN" --artex-bin /app/artex
-docker compose restart artex
+docker compose exec artie /app/scripts/rotate-secrets.sh --key-dir /app/keys --dsn "$ARTIE_PG_DSN" --artie-bin /app/artie
+docker compose restart artie
 ```
 
 What the script does:
@@ -157,5 +157,5 @@ What the script does:
    If the database transaction fails, neither key file changes.
 3. Atomically replaces `secret.key` and `jwt.key` via `mv` and `fsync`s the directory.
 4. Invalidates all existing JWT sessions (both by replacing `jwt.key` and by
-   incrementing `auth.password_version`). Restart ARTEX immediately afterwards so
+   incrementing `auth.password_version`). Restart Artie immediately afterwards so
    the running server loads the new keys.

@@ -27,10 +27,10 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"github.com/Autumn-27/artex/db"
-	"github.com/Autumn-27/artex/egress"
-	"github.com/Autumn-27/artex/intercept"
-	"github.com/Autumn-27/artex/sandbox"
+	"github.com/jr55go/Artie/db"
+	"github.com/jr55go/Artie/egress"
+	"github.com/jr55go/Artie/intercept"
+	"github.com/jr55go/Artie/sandbox"
 
 	"github.com/miekg/dns"
 	"github.com/projectdiscovery/dnsx/libs/dnsx"
@@ -48,7 +48,7 @@ import (
 //
 // No public resolvers are hardcoded: a host without /etc/resolv.conf and without
 // this setting keeps enrichment disabled.
-const dnsResolversEnv = "ARTEX_DNS_RESOLVERS"
+const dnsResolversEnv = "ARTIE_DNS_RESOLVERS"
 
 const resolvConfPath = "/etc/resolv.conf"
 
@@ -136,7 +136,7 @@ type Engine struct {
 	client *http.Client
 
 	// sandboxPolicy returns the task's egress policy while the panel runs in
-	// ARTEX_SANDBOX=required mode, nil otherwise. It is set once, before jobs.
+	// ARTIE_SANDBOX=required mode, nil otherwise. It is set once, before jobs.
 	sandboxPolicy func(context.Context) *sandbox.EgressPolicy
 
 	jobs   chan job
@@ -286,7 +286,7 @@ func normalizeResolver(entry string) (string, error) {
 // buildClient returns an HTTP client that dials via the recording proxy (resolved
 // per-request via proxy(), so the traffic-capture toggle applies live) and skips
 // TLS verification (the proxy re-signs with its MITM CA; targets are often
-// self-signed — this is a pentest probe). Every connection goes through
+// self-signed — this is a tech research probe). Every connection goes through
 // intercept.PinnedDialer, under the target scope of the request's context: a
 // probe without a scope is refused. When the scope's gate is on, the probe
 // connects to the target itself, without the proxy, so that the dialer decides
@@ -321,7 +321,7 @@ func buildClient(proxy func() string) *http.Client {
 }
 
 // SetSandboxPolicy installs the source of the task egress policy applied to
-// panel-side HTTP probes while ARTEX_SANDBOX=required. It must return nil when
+// panel-side HTTP probes while ARTIE_SANDBOX=required. It must return nil when
 // the sandbox is off; the probe then keeps the recording-proxy path. Set it once
 // at construction, before any job is enqueued.
 func (e *Engine) SetSandboxPolicy(policy func(context.Context) *sandbox.EgressPolicy) {
@@ -466,7 +466,7 @@ func itoa(n int64) string { return strconv.FormatInt(n, 10) }
 // resolve host for the call that queued it. The lookup leaves the panel through
 // its resolver, so it takes the decisions an HTTP probe of the name takes: the
 // target gate on the scope ctx carries (intercept.LookupAllowed: no scope
-// refuses, a gated scope needs the name approved) and, while ARTEX_SANDBOX is
+// refuses, a gated scope needs the name approved) and, while ARTIE_SANDBOX is
 // required, the task's sandbox egress scope, checked on the name before
 // anything is resolved.
 func (e *Engine) lookupAllowed(ctx context.Context, host string) error {

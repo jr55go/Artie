@@ -10,9 +10,9 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/Autumn-27/artex/agent"
 	"github.com/Autumn-27/norma/llm"
 	actool "github.com/Autumn-27/norma/tool"
+	"github.com/jr55go/Artie/agent"
 )
 
 type captureToolsLLM struct {
@@ -63,7 +63,7 @@ func (p *captureToolsLLM) Stream(_ context.Context, req llm.CompletionRequest) i
 //     skill is visible in the DB or interactive_shell=true is set on auto;
 //   - auto's delegated set_goals and set_constraints write to the target task;
 //   - mainagent never receives Bash/Write/Edit/WebFetch/shell_open;
-//   - pentest and worker keep Bash, WebFetch, Skill, and shell_open.
+//   - tech research and worker keep Bash, WebFetch, Skill, and shell_open.
 func TestServerOrchestratorToolsAndCrossTaskGoals(t *testing.T) {
 	skipWithoutDSN(t)
 	m, err := NewManager(t.TempDir(), "")
@@ -93,7 +93,7 @@ func TestServerOrchestratorToolsAndCrossTaskGoals(t *testing.T) {
 
 	// Even if an older DB has a skill visible to auto and interactive_shell=true
 	// on auto/mainagent, runtime assembly must keep execution tools off them.
-	for _, key := range []string{"auto", "mainagent", "pentest", "worker"} {
+	for _, key := range []string{"auto", "mainagent", "tech_research", "worker"} {
 		ag, err := pg.GetAgentByKey(key)
 		if err != nil || ag == nil {
 			t.Fatalf("missing built-in agent %q: %v", key, err)
@@ -153,16 +153,16 @@ func TestServerOrchestratorToolsAndCrossTaskGoals(t *testing.T) {
 		}
 	}
 
-	// 3. Pentest solo chat keeps Bash, WebFetch, Skill, and shell_open
-	pentestProv := &captureToolsLLM{}
-	pentestChat := agent.NewChatAgent(pentestProv, "test-model", m.dir, nil, 100000)
-	if _, err := pentestChat.Chat(ctx, "pentest", "conv-pentest-srv-544", "hello", 1, 0, false, nil); err != nil {
+	// 3. Tech research solo chat keeps Bash, WebFetch, Skill, and shell_open
+	techResearchProv := &captureToolsLLM{}
+	techResearchChat := agent.NewChatAgent(techResearchProv, "test-model", m.dir, nil, 100000)
+	if _, err := techResearchChat.Chat(ctx, "tech_research", "conv-tech-research-srv-544", "hello", 1, 0, false, nil); err != nil {
 		t.Fatal(err)
 	}
-	pentestTools := pentestProv.set()
+	techResearchTools := techResearchProv.set()
 	for _, want := range []string{"Bash", "WebFetch", "Skill", "shell_open"} {
-		if !pentestTools[want] {
-			t.Errorf("pentest missing %q", want)
+		if !techResearchTools[want] {
+			t.Errorf("tech research missing %q", want)
 		}
 	}
 

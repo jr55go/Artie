@@ -66,7 +66,7 @@ func TestFindingWorkflowStripsExecutionAndProbingToolsFromReporter(t *testing.T)
 func TestAssembleChatToolsBlocksWebFetchForReporter(t *testing.T) {
 	prevSandbox := CurrentSandboxExecutor()
 	t.Cleanup(func() { SetSandboxExecutor(prevSandbox) })
-	SetSandboxExecutor(nil) // ARTEX_SANDBOX=off: chat.go adds WebFetch for normal chat agents
+	SetSandboxExecutor(nil) // ARTIE_SANDBOX=off: chat.go adds WebFetch for normal chat agents
 
 	repTools, _, cleanupRep := assembleChatTools(t.Context(), "reporter", t.TempDir(), "", "", false)
 	defer cleanupRep()
@@ -76,7 +76,7 @@ func TestAssembleChatToolsBlocksWebFetchForReporter(t *testing.T) {
 		}
 	}
 
-	penTools, _, cleanupPen := assembleChatTools(t.Context(), "pentest", t.TempDir(), "", "", false)
+	penTools, _, cleanupPen := assembleChatTools(t.Context(), "tech_research", t.TempDir(), "", "", false)
 	defer cleanupPen()
 	hasWebFetch := false
 	for _, tl := range penTools {
@@ -85,6 +85,6 @@ func TestAssembleChatToolsBlocksWebFetchForReporter(t *testing.T) {
 		}
 	}
 	if !hasWebFetch {
-		t.Errorf("assembleChatTools unexpectedly removed WebFetch from pentest")
+		t.Errorf("assembleChatTools unexpectedly removed WebFetch from tech research")
 	}
 }
