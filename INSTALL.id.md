@@ -136,8 +136,9 @@ konsol setelahnya.
 
 - Binary siap pakai dan arsip rilis: lihat [Installation](README.md#installation) opsi 3 dan 5.
 - Build binary dari sumber: lihat opsi 4 di bagian yang sama.
-- Image GHCR siap pakai: `0.7.1` dan setelahnya sudah terbit dan bisa di-pull tanpa autentikasi;
-  lihat [Compose stack from the prebuilt image](README.md#compose-stack-from-the-prebuilt-image).
+- Image GHCR siap pakai: tersedia hanya setelah rilis `jr55go/Artie` menerbitkannya. Sebelum itu,
+  gunakan build dari checkout di [Opsi 2](#opsi-2-docker-compose-manual). Lihat
+  [Compose stack from the prebuilt image](README.md#compose-stack-from-the-prebuilt-image).
 
 ## Pemecahan masalah
 
@@ -252,8 +253,9 @@ yang sudah ada.
 
 ### Image GHCR tidak bisa di-pull
 
-`ghcr.io/jr55go/artie:0.7.1` bisa di-pull tanpa kredensial GHCR. Error `denied` berarti tag salah
-ketik atau mendahului publikasi pertama: set `ARTIE_IMAGE_TAG` ke tag yang sudah terbit (`0.7.1`
+Repositori ini belum menerbitkan `ghcr.io/jr55go/artie`. Error `denied` atau image yang hilang
+sebelum rilis pertama adalah hal yang diharapkan: gunakan build dari checkout di
+[Opsi 2](#opsi-2-docker-compose-manual). Setelah rilis, set `ARTIE_IMAGE_TAG` ke tag yang sudah terbit (`0.7.1`
 atau `latest`), atau gunakan build dari checkout di [Opsi 2](#opsi-2-docker-compose-manual).
 
 ## Update dan backup

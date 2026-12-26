@@ -113,7 +113,7 @@ docker compose up -d artie
 
 - Готовые бинарники и архивы релизов: см. [Installation](README.md#installation), варианты 3 и 5.
 - Сборка бинарника из исходников: см. вариант 4 в том же разделе.
-- Готовые образы GHCR: версии `0.7.1` и новее опубликованы и скачиваются анонимно; см. [Compose stack from the prebuilt image](README.md#compose-stack-from-the-prebuilt-image).
+- Готовые образы GHCR: доступны только после релиза `jr55go/Artie`. До этого используйте сборку из чекаута из [Варианта 2](#вариант-2-ручная-установка-через-docker-compose). См. [Compose stack from the prebuilt image](README.md#compose-stack-from-the-prebuilt-image).
 - Kubernetes: Helm-чарт в [`deploy/helm/artie`](deploy/helm/artie/README.md) запускает панель, PostgreSQL и sandbox-раннер с бэкендом Kubernetes: каждая задача выполняется в своих Pod, и сокет контейнерного рантайма не монтируется. Требуется Kubernetes 1.31 или новее, CNI с поддержкой NetworkPolicy и образы версии 0.7.2 или новее.
 
 ## Устранение неполадок
@@ -200,7 +200,7 @@ docker compose logs artie | grep -i "setup token"
 
 ### Не удается скачать образ GHCR
 
-`ghcr.io/jr55go/artie:0.7.1` скачивается без учетных данных GHCR. Ошибка `denied` означает опечатку в теге или тег, предшествующий первой публикации: задайте `ARTIE_IMAGE_TAG` опубликованным тегом (`0.7.1` или `latest`) или используйте сборку из чекаута из [Варианта 2](#вариант-2-ручная-установка-через-docker-compose).
+Этот репозиторий еще не опубликовал `ghcr.io/jr55go/artie`. Ошибка `denied` или отсутствие образа до первого релиза ожидаемы: используйте сборку из чекаута из [Варианта 2](#вариант-2-ручная-установка-через-docker-compose). После релиза задайте `ARTIE_IMAGE_TAG` опубликованным тегом (`0.7.1` или `latest`).
 
 ## Обновление и резервное копирование
 

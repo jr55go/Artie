@@ -113,7 +113,7 @@ docker compose up -d artie
 
 - ビルド済みバイナリとリリースアーカイブ：[Installation](README.md#installation) のオプション 3 および 5 を参照してください。
 - ソースからのバイナリビルド：同セクションのオプション 4 を参照してください。
-- ビルド済み GHCR イメージ：`0.7.1` 以降が公開されており、匿名でプルできます。[Compose stack from the prebuilt image](README.md#compose-stack-from-the-prebuilt-image) を参照してください。
+- ビルド済み GHCR イメージ：`jr55go/Artie` のリリースが公開された後にだけ使えます。それまでは [オプション 2](#オプション-2-docker-compose-手動セットアップ) のチェックアウトビルドを使ってください。[Compose stack from the prebuilt image](README.md#compose-stack-from-the-prebuilt-image) を参照してください。
 - Kubernetes：[`deploy/helm/artie`](deploy/helm/artie/README.md) の Helm チャートは、パネル、PostgreSQL、および Kubernetes バックエンドを使用するサンドボックスランナーを実行します。各タスクは独自の Pod で実行され、コンテナランタイムソケットはマウントされません。Kubernetes 1.31 以降、NetworkPolicy を強制できる CNI、および `0.7.2` 以降のイメージが必要です。
 
 ## トラブルシューティング
@@ -200,7 +200,7 @@ docker compose logs artie | grep -i "setup token"
 
 ### GHCR イメージをプルできない
 
-`ghcr.io/jr55go/artie:0.7.1` は GHCR の認証情報なしでプルできます。`denied` エラーは、タグのスペルミスか、初回公開より前のタグであることを意味します。`ARTIE_IMAGE_TAG` を公開済みタグ（`0.7.1` または `latest`）に設定するか、[オプション 2](#オプション-2-docker-compose-手動セットアップ) のチェックアウトビルドを使用してください。
+このリポジトリはまだ `ghcr.io/jr55go/artie` を公開していません。初回リリース前の `denied` やイメージ欠落は想定どおりです。[オプション 2](#オプション-2-docker-compose-手動セットアップ) のチェックアウトビルドを使ってください。リリース後は `ARTIE_IMAGE_TAG` を公開済みタグ（`0.7.1` または `latest`）に設定してください。
 
 ## アップデートとバックアップ
 

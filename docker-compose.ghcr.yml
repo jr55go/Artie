@@ -1,4 +1,6 @@
-# Artie from the published GHCR image, with the same PostgreSQL service as
+# Artie from a published GHCR image, with the same PostgreSQL service as
+# docker-compose.yml. This file works only after a jr55go/Artie release has
+# published ghcr.io/jr55go/artie. Until then, build from a checkout with
 # docker-compose.yml. Use this file to run and update without a git checkout:
 #
 #   First merge the release's Compose changes, preserving local overrides.

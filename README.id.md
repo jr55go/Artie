@@ -77,10 +77,9 @@ docker compose logs artie | grep "Setup token"
 > container `artie` crash-loop pada self-test isolasi. Lihat
 > [Docker Desktop di Windows dan macOS](#docker-desktop-di-windows-dan-macos).
 
-> Image rilis multi-arch (`linux/amd64`, `linux/arm64`) dipublikasikan ke GitHub Container
-> Registry di `ghcr.io/jr55go/artie`; `0.7.1` dan setelahnya bisa di-pull tanpa autentikasi. Untuk menarik
-> image siap pakai dan semua jalur instalasi lainnya (skrip, binary, sumber, arsip rilis),
-> lihat [Instalasi](#instalasi).
+> Jalur pertama yang didukung adalah build dari checkout repositori ini. Image GHCR siap pakai
+> diterbitkan hanya setelah rilis `v*` dari `jr55go/Artie`. Sebelum rilis pertama ada, clone repo
+> dan build secara lokal. Lihat [Instalasi](#instalasi).
 
 ---
 
@@ -435,9 +434,9 @@ get.docker.com menyertakannya; paket distro dan docker CLI Homebrew (Colima) mun
 
 Workflow rilis memublikasikan image multi-arch (`linux/amd64`, `linux/arm64`) ke GitHub
 Container Registry pada setiap tag `v*`, dengan tag `:latest`, `:v<version>`, dan `:<version>`.
-`0.7.1` sudah terbit dan `docker pull` di bawah berfungsi tanpa kredensial GHCR; workflow rilis
-memverifikasi bahwa setiap image yang diterbitkan bisa di-pull secara anonim dan menggagalkan job
-jika tidak.
+Repositori ini belum menerbitkan image tersebut. Sebelum rilis pertama `jr55go/Artie`, gunakan
+build dari checkout di atas. Setelah rilis, `docker pull` di bawah berfungsi tanpa kredensial GHCR;
+workflow rilis memverifikasi bahwa setiap image yang diterbitkan bisa di-pull secara anonim.
 
 Container standalone membutuhkan database PostgreSQL yang sudah ada dan dapat dijangkau dari
 container. Set variabel `ARTIE_PG_*` di bawah. Contoh menggunakan `host.docker.internal` milik

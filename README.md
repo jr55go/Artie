@@ -76,10 +76,9 @@ docker compose logs artie | grep "Setup token"
 > `artie` container crash-loops on the isolation self-test. See
 > [Docker Desktop on Windows and macOS](#docker-desktop-on-windows-and-macos).
 
-> Multi-arch release images (`linux/amd64`, `linux/arm64`) are published to GitHub Container
-> Registry at `ghcr.io/jr55go/artie`; `0.7.1` and later pull anonymously. For pulling the
-> prebuilt image and all other installation paths (script, binaries, source, release archives),
-> see [Installation](#installation).
+> The supported first run is a checkout build from this repository. Prebuilt GHCR
+> images are published only after a `v*` release of `jr55go/Artie`. Until that
+> first release exists, clone the repo and build locally. See [Installation](#installation).
 
 ---
 
@@ -415,7 +414,7 @@ Build from a checkout with Docker Compose:
 ```bash
 git clone https://github.com/jr55go/Artie.git
 cd Artie
-cp .env.example .env            # set POSTGRES_PASSWORD, optionally ANTHROPIC_API_KEY
+cp .env.example .env            # set POSTGRES_PASSWORD and ARTIE_RUNNER_TOKEN (openssl rand -hex 32)
 docker compose build artie artie-runner
 docker compose --profile build-only build artie-worker artie-egress-proxy
 docker compose up -d
@@ -434,8 +433,9 @@ get.docker.com include it; distro packages and Homebrew's docker CLI (Colima) ma
 
 The release workflow publishes a multi-arch image (`linux/amd64`, `linux/arm64`) to GitHub
 Container Registry on each `v*` tag, with tags `:latest`, `:v<version>`, and `:<version>`.
-`0.7.1` is published and the `docker pull` below works without GHCR credentials; the release
-workflow verifies that every published image pulls anonymously and fails the job otherwise.
+This repository has not published those images yet. Until the first `jr55go/Artie` release,
+use the checkout build above. After a release, the `docker pull` below works without GHCR
+credentials; the release workflow verifies that every published image pulls anonymously.
 
 The standalone container requires an existing PostgreSQL database reachable from the container.
 Set the `ARTIE_PG_*` variables below. The example uses Docker Desktop's
@@ -480,9 +480,10 @@ built-in skills are used.
 
 #### Compose stack from the prebuilt image
 
-`docker-compose.ghcr.yml` runs the same Artie + PostgreSQL stack from the released image, with no
-checkout build. It pins `0.7.1` unless `ARTIE_IMAGE_TAG` overrides it. Download the file and
-`.env.example` for the initial installation:
+`docker-compose.ghcr.yml` runs the same Artie + PostgreSQL stack from a released image, with no
+checkout build. It is usable only after a `jr55go/Artie` release has published
+`ghcr.io/jr55go/artie`. Until then, use the checkout build. After a release, it pins `0.7.1`
+unless `ARTIE_IMAGE_TAG` overrides it. Download the file and `.env.example`:
 
 ```bash
 curl -fsSLO https://raw.githubusercontent.com/jr55go/Artie/main/docker-compose.ghcr.yml
