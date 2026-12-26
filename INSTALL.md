@@ -26,7 +26,8 @@ add it later in the UI.
   existing database.
 - An Anthropic or OpenAI compatible API key for exploration. It can be set in `.env` or later in
   **System, LLM**.
-- Ports 8787 (console) and 8788 (recording proxy) free on the host.
+- Ports 8787 (console) and 8788 (recording proxy) free on the host, or other host ports set
+  with `ARTIE_PORT` and `ARTIE_CAPTURE_PORT` in `.env`.
 
 ## Option 1: one-click script, recommended
 
@@ -132,6 +133,11 @@ docker compose up -d artie
 
 Only expose it behind a firewall or a reverse proxy. The setup token protects the first-run claim,
 not the console afterwards.
+
+To open the console from a phone on your tailnet, keep the loopback bind and run
+`tailscale serve --bg 8787` (or `--bg` with `ARTIE_PORT` if you changed the host port). Then
+install the PWA from the HTTPS Tailscale URL. See
+[Phone access and installable PWA](README.md#phone-access-and-installable-pwa-tailscale-serve).
 
 ## Other installation paths
 

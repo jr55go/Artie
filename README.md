@@ -908,8 +908,8 @@ services:
       # ARTIE_PG_DSN: ${ARTIE_PG_DSN}
       ARTIE_JWT_KEY_DIR: /app/keys
     ports:
-      - "${ARTIE_BIND_ADDR:-127.0.0.1}:8787:8787"
-      - "127.0.0.1:8788:8788"
+      - "${ARTIE_BIND_ADDR:-127.0.0.1}:${ARTIE_PORT:-8787}:8787"
+      - "127.0.0.1:${ARTIE_CAPTURE_PORT:-8788}:8788"
     volumes:
       - ./data:/app/data
       - ./keys:/app/keys
@@ -1008,6 +1008,25 @@ HTTPS upgrade).
 > Only when SSE needs a different origin from the page (e.g. a dedicated subdomain) should you set
 > `NEXT_PUBLIC_SSE_BASE` **at build time** (it is baked into the static bundle during `next build`;
 > setting it at container runtime has no effect).
+
+### Phone access and installable PWA (Tailscale Serve)
+
+The console is an installable Progressive Web App. iOS Safari and Android Chrome only offer
+install / Add to Home Screen on a secure origin, so open it over HTTPS. Keep the default
+loopback publish (`ARTIE_BIND_ADDR=127.0.0.1`) and put Tailscale Serve in front:
+
+```bash
+# Host port defaults to 8787; use ARTIE_PORT when Compose publishes a different one.
+tailscale serve --bg "${ARTIE_PORT:-8787}"
+```
+
+Then open `https://<machine>.<tailnet>.ts.net` on the phone. On Android Chrome use **Install app**;
+on iOS Safari use **Share → Add to Home Screen**. The service worker never caches `/api/*`,
+SSE streams, or authenticated API responses.
+
+Tailscale Serve connects from the host. For HSTS and the login rate limit to see the real
+client, set `ARTIE_TRUSTED_PROXIES` the same way as for nginx: `127.0.0.1/32` when Artie
+runs on the host, or the Compose bridge gateway when Artie runs in Docker.
 
 ---
 
