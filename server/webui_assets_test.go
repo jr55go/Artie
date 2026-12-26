@@ -261,6 +261,46 @@ func TestServeWebAssetMissing(t *testing.T) {
 	}
 }
 
+func TestPWAAssetContentTypesAndWorkerHeaders(t *testing.T) {
+	if got := assetContentType("manifest.webmanifest"); got != "application/manifest+json" {
+		t.Errorf("manifest Content-Type = %q, want application/manifest+json", got)
+	}
+	jsType := assetContentType("sw.js")
+	if jsType == "" || jsType == "application/octet-stream" {
+		t.Errorf("sw.js Content-Type = %q, want a JavaScript type", jsType)
+	}
+	if !assetCompressible("application/manifest+json") {
+		t.Error("manifest responses should be gzip-compressible")
+	}
+
+	fsys := fstest.MapFS{
+		"sw.js":                {Data: []byte("self.addEventListener('fetch', () => {});")},
+		"manifest.webmanifest": {Data: []byte(`{"name":"Artie","display":"standalone"}`)},
+		"icons/icon-192.png":   {Data: []byte("png")},
+		"apple-touch-icon.png": {Data: []byte("png")},
+	}
+
+	rec := httptest.NewRecorder()
+	if !serveWebAsset(rec, httptest.NewRequest(http.MethodGet, "/sw.js", nil), fsys, "sw.js", false) {
+		t.Fatal("service worker not served")
+	}
+	res := rec.Result()
+	if got := res.Header.Get("Cache-Control"); got != "no-cache" {
+		t.Errorf("sw.js Cache-Control = %q, want no-cache", got)
+	}
+	if got := res.Header.Get("Service-Worker-Allowed"); got != "/" {
+		t.Errorf("Service-Worker-Allowed = %q, want /", got)
+	}
+
+	recManifest := httptest.NewRecorder()
+	if !serveWebAsset(recManifest, httptest.NewRequest(http.MethodGet, "/manifest.webmanifest", nil), fsys, "manifest.webmanifest", false) {
+		t.Fatal("manifest not served")
+	}
+	if got := recManifest.Result().Header.Get("Content-Type"); got != "application/manifest+json" {
+		t.Errorf("manifest Content-Type = %q, want application/manifest+json", got)
+	}
+}
+
 func TestGzipAcceptedPrecedenceAndQParams(t *testing.T) {
 	cases := []struct {
 		header string

@@ -6,6 +6,10 @@ All notable changes to this project are documented in this file. The format is b
 
 ### Added
 
+- **Installable PWA for the console.** The web UI now ships a web app manifest, 192/512 PNG icons, an Apple touch icon, and a service worker that satisfies installability without caching `/api/*`, SSE, or auth traffic. Open the console over HTTPS (for example Tailscale Serve) to install it on iOS or Android.
+
+- **Configurable Docker Compose host ports.** `ARTIE_PORT` and `ARTIE_CAPTURE_PORT` change the published host ports (defaults 8787 and 8788). The container still listens on 8787 and 8788.
+
 - **A task mode for isolated labs and benchmarks (`"task_mode": "ctf"`).** The rules that pace Artie on a production target cost time on a lab container that nobody else uses. The new opt-in mode works towards the goals like `goal`, with quiet mode and coverage off by default and the goal used as typed. For its task it turns off the one-writer lease per host, the Bash loop stop, the not-found storm, stagnation warnings, `gate_constant` facts, ban cooldowns, the completeness check before the end, the reminder about facts without a finding, and the automatic `reporter` run. Scope, target gate, egress policy, authentication, secret masking and sandbox are the same as in the other modes, and so are the defaults of `goal` and `coverage` tasks. It can be chosen in the task form. See `docs/ctf-mode.md`.
 
 - **`skip_goal_decomposition` on `POST /api/tasks`.** With `true` the goal, as typed, becomes the single goal of the task and the start no longer waits for the model call that decomposes it. Default `false`, `true` in ctf mode.

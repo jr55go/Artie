@@ -40,6 +40,12 @@ const (
 	revalidateValue   = "no-cache"
 )
 
+func init() {
+	// Browsers refuse a PWA manifest or worker served as octet-stream when
+	// nosniff is set. Some OS MIME tables omit these extensions.
+	_ = mime.AddExtensionType(".webmanifest", "application/manifest+json")
+}
+
 // assetEntry is one embedded file, digested and pre-compressed.
 //
 // etag and gzETag are distinct strong validators, one per representation: bytes
@@ -90,6 +96,10 @@ func loadAsset(fsys fs.FS, name string) (*assetEntry, error) {
 }
 
 func assetContentType(name string) string {
+	switch strings.ToLower(path.Ext(name)) {
+	case ".webmanifest":
+		return "application/manifest+json"
+	}
 	if ct := mime.TypeByExtension(path.Ext(name)); ct != "" {
 		return ct
 	}
@@ -103,7 +113,7 @@ func assetCompressible(ctype string) bool {
 	}
 	switch base {
 	case "text/html", "text/css", "text/javascript", "application/javascript",
-		"application/json", "image/svg+xml", "text/plain":
+		"application/json", "application/manifest+json", "image/svg+xml", "text/plain":
 		return true
 	}
 	return false
@@ -162,7 +172,11 @@ func serveWebAsset(w http.ResponseWriter, r *http.Request, fsys fs.FS, name stri
 	h := w.Header()
 	h.Set("Content-Type", e.ctype)
 	h.Add("Vary", "Accept-Encoding")
-	if immutable {
+	if name == "sw.js" {
+		// Browsers must revalidate the worker on every update check.
+		h.Set("Cache-Control", "no-cache")
+		h.Set("Service-Worker-Allowed", "/")
+	} else if immutable {
 		h.Set("Cache-Control", immutableValue)
 	} else {
 		h.Set("Cache-Control", revalidateValue)
