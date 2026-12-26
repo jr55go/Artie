@@ -20,9 +20,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Autumn-27/artex/agent"
-	"github.com/Autumn-27/artex/db"
 	"github.com/gorilla/websocket"
+	"github.com/jr55go/Artie/agent"
+	"github.com/jr55go/Artie/db"
 )
 
 func TestClassifyHumanCheck(t *testing.T) {
@@ -131,7 +131,7 @@ func TestNormalizeBrowserURL(t *testing.T) {
 
 func TestBrowserRunHolder(t *testing.T) {
 	k, _ := browserRunHolder(agent.RunInfo{TaskID: 7, IntentID: 42}, "worker")
-	k2, _ := browserRunHolder(agent.RunInfo{TaskID: 7, IntentID: 42}, "pentest")
+	k2, _ := browserRunHolder(agent.RunInfo{TaskID: 7, IntentID: 42}, "tech_research")
 	if k != "t7/i42" || k != k2 {
 		t.Fatalf("intent holder must not depend on the agent key (ask_operator uses it): %q %q", k, k2)
 	}
@@ -178,7 +178,7 @@ func TestSharedBrowserArgsHardening(t *testing.T) {
 	}
 	tmpl := &x509.Certificate{
 		SerialNumber:          big.NewInt(1),
-		Subject:               pkix.Name{CommonName: "ARTEX Test Capture CA"},
+		Subject:               pkix.Name{CommonName: "Artie Test Capture CA"},
 		NotBefore:             time.Now().Add(-time.Hour),
 		NotAfter:              time.Now().Add(time.Hour),
 		IsCA:                  true,

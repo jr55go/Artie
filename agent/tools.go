@@ -10,11 +10,11 @@ import (
 	"strings"
 	"time"
 
-	"github.com/Autumn-27/artex/db"
-	"github.com/Autumn-27/artex/intercept"
-	"github.com/Autumn-27/artex/knowledge"
 	acperm "github.com/Autumn-27/norma/permission"
 	actool "github.com/Autumn-27/norma/tool"
+	"github.com/jr55go/Artie/db"
+	"github.com/jr55go/Artie/intercept"
+	"github.com/jr55go/Artie/knowledge"
 )
 
 // compactIntents distills intents to {id, summary, state, asset_ids, parents,
@@ -468,7 +468,7 @@ func buildWriteTool(name, desc string, schema map[string]any, raw bool, run func
 // task-bound ExplorationStore. Two ToolSets carry a nil store: the catalog's
 // seed-only shell (never called) and the server-level one behind buildDomainReg,
 // which the tools table can bind to ANY agent — including ones that never run
-// inside a task (auto/pentest/reporter/custom agents/side questions). Refusing
+// inside a task (auto/tech research/reporter/custom agents/side questions). Refusing
 // there keeps a mis-bound tool a bad tool call; without the guard it was a nil
 // deref, and tool handlers run on the harness's own goroutine, so the panic is out
 // of reach of every recover() in the server and kills the whole process.
@@ -3445,7 +3445,7 @@ func (t *ToolSet) PlannerTools() []actool.CoreTool {
 
 // leaseStatus reports the live per-host mutation leases held within this task
 // (holder intent, acquired time, age, last heartbeat, and staleness against
-// ARTEX_STATEFUL_LEASE_TTL_S). Read-only; shared by planner and workers.
+// ARTIE_STATEFUL_LEASE_TTL_S). Read-only; shared by planner and workers.
 func (t *ToolSet) leaseStatus() actool.CoreTool {
 	return readTool("lease_status",
 		"Inspect live per-host mutation leases for stateful targets in this task. Shows, per host, the holder intent id and summary, acquired_at, age_seconds, last_heartbeat, last_heartbeat_age_seconds, ttl_seconds, and stale status. Read-only: if another intent holds the lease on a host you need to mutate, do read-only work, wait for it to finish, or ask the planner to kill_work the holder if stale.",
@@ -3492,7 +3492,7 @@ func (t *ToolSet) leaseStatus() actool.CoreTool {
 // instead of burning turns or sleeping in Bash.
 func (t *ToolSet) waitForLease() actool.CoreTool {
 	return readTool("wait_for_lease",
-		"Wait server-side (without Bash sleep) for a host's per-task mutation lease to become free, be released, or become stale per ARTEX_STATEFUL_LEASE_TTL_S. Default max_wait_s=120, cap 300. When a worker calls this, it acquires the lease immediately upon availability.",
+		"Wait server-side (without Bash sleep) for a host's per-task mutation lease to become free, be released, or become stale per ARTIE_STATEFUL_LEASE_TTL_S. Default max_wait_s=120, cap 300. When a worker calls this, it acquires the lease immediately upon availability.",
 		obj(map[string]any{
 			"host":       str("target hostname whose mutation lease to wait for"),
 			"max_wait_s": intp("maximum seconds to wait (default 120, max 300)"),

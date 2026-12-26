@@ -10,8 +10,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Autumn-27/artex/traffic"
 	actool "github.com/Autumn-27/norma/tool"
+	"github.com/jr55go/Artie/traffic"
 )
 
 func desyncTestServer(t *testing.T, total int, respond func(int) string) (string, <-chan string, func()) {

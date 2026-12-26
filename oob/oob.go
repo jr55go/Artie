@@ -1,6 +1,6 @@
 // Package oob provides a lightweight, opt-in, task-scoped out-of-band callback
-// allocator and HTTP listener. It is disabled unless ARTEX_OOB_HTTP_ADDR and
-// ARTEX_OOB_PUBLIC_BASE_URL are configured, and every token is bound to one
+// allocator and HTTP listener. It is disabled unless ARTIE_OOB_HTTP_ADDR and
+// ARTIE_OOB_PUBLIC_BASE_URL are configured, and every token is bound to one
 // task so callback events cannot be read across task boundaries.
 package oob
 
@@ -26,9 +26,9 @@ import (
 )
 
 const (
-	EnvMode          = "ARTEX_OOB_MODE"
-	EnvHTTPAddr      = "ARTEX_OOB_HTTP_ADDR"
-	EnvPublicBaseURL = "ARTEX_OOB_PUBLIC_BASE_URL"
+	EnvMode          = "ARTIE_OOB_MODE"
+	EnvHTTPAddr      = "ARTIE_OOB_HTTP_ADDR"
+	EnvPublicBaseURL = "ARTIE_OOB_PUBLIC_BASE_URL"
 
 	tokenPrefix     = "oob_"
 	tokenHexLength  = 32
@@ -58,9 +58,9 @@ type Config struct {
 	PublicBaseURL string
 }
 
-// ConfigFromEnv reads ARTEX_OOB_MODE, ARTEX_OOB_HTTP_ADDR and
-// ARTEX_OOB_PUBLIC_BASE_URL. With no listener address/public callback URL (or
-// ARTEX_OOB_MODE=off) it returns enabled=false and opens nothing.
+// ConfigFromEnv reads ARTIE_OOB_MODE, ARTIE_OOB_HTTP_ADDR and
+// ARTIE_OOB_PUBLIC_BASE_URL. With no listener address/public callback URL (or
+// ARTIE_OOB_MODE=off) it returns enabled=false and opens nothing.
 func ConfigFromEnv() (Config, bool, error) {
 	mode := strings.ToLower(strings.TrimSpace(os.Getenv(EnvMode)))
 	switch mode {
@@ -86,10 +86,10 @@ func normalizePublicBaseURL(raw string) (string, error) {
 	raw = strings.TrimSpace(raw)
 	u, err := url.Parse(raw)
 	if err != nil || (u.Scheme != "http" && u.Scheme != "https") || u.Host == "" || u.User != nil {
-		return "", errors.New("ARTEX_OOB_PUBLIC_BASE_URL must be an http(s) URL without userinfo")
+		return "", errors.New("ARTIE_OOB_PUBLIC_BASE_URL must be an http(s) URL without userinfo")
 	}
 	if u.RawQuery != "" || u.ForceQuery || u.Fragment != "" {
-		return "", errors.New("ARTEX_OOB_PUBLIC_BASE_URL must not contain a query or fragment")
+		return "", errors.New("ARTIE_OOB_PUBLIC_BASE_URL must not contain a query or fragment")
 	}
 	return strings.TrimRight(raw, "/"), nil
 }

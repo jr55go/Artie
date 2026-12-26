@@ -6,13 +6,13 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/Autumn-27/artex/db"
-	"github.com/Autumn-27/artex/guard"
-	"github.com/Autumn-27/artex/intercept"
 	"github.com/Autumn-27/norma/agentcore"
 	"github.com/Autumn-27/norma/llm"
 	"github.com/Autumn-27/norma/permission"
 	"github.com/Autumn-27/norma/tool"
+	"github.com/jr55go/Artie/db"
+	"github.com/jr55go/Artie/guard"
+	"github.com/jr55go/Artie/intercept"
 )
 
 func TestCaptureDeferredToolFeedback(t *testing.T) {

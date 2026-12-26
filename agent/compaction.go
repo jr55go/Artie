@@ -31,10 +31,10 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"github.com/Autumn-27/artex/db"
-	"github.com/Autumn-27/artex/llmpolicy"
 	"github.com/Autumn-27/norma/llm"
 	"github.com/Autumn-27/norma/transcript"
+	"github.com/jr55go/Artie/db"
+	"github.com/jr55go/Artie/llmpolicy"
 )
 
 // Compactor performs background cold-node compaction for many explorations.

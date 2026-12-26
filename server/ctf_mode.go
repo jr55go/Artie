@@ -1,6 +1,6 @@
 package server
 
-import "github.com/Autumn-27/artex/db"
+import "github.com/jr55go/Artie/db"
 
 // ctf reports whether the task runs in ctf mode. The mode is fixed at creation.
 func (t *Task) ctf() bool { return t != nil && t.TaskMode == db.TaskModeCTF }

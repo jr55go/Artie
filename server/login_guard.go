@@ -1,8 +1,8 @@
 package server
 
 import (
-	"github.com/Autumn-27/artex/db"
-	"github.com/Autumn-27/artex/traffic"
+	"github.com/jr55go/Artie/db"
+	"github.com/jr55go/Artie/traffic"
 )
 
 // taskLogins reads the accounts stored with a task for the login guard of the

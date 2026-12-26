@@ -79,12 +79,12 @@ func colOffsetSchema(schema map[string]any) map[string]any {
 // confinedGrepDescription is the model-facing Grep description shared by the
 // planners and workers. The SDK describes ripgrep; the confined tool instead
 // searches only inside the run's working directory.
-const confinedGrepDescription = `Search files inside the current working directory. Use a relative path or "."; absolute paths outside the working directory are refused, except the path in a persisted-output message (a path in /workspace/.artex-mcp-output stays refused). With multiline, use (?m) for line anchors.`
+const confinedGrepDescription = `Search files inside the current working directory. Use a relative path or "."; absolute paths outside the working directory are refused, except the path in a persisted-output message (a path in /workspace/.artie-mcp-output stays refused). With multiline, use (?m) for line anchors.`
 
 // spillReadHint is the part of the planner's and the workers' search guidance that
 // tells them how to reach their spill files (spillDirCall). In the sandbox a stdio MCP
-// server saves its long results in the container (cmd/artex-mcp-bridge).
-const spillReadHint = "When a tool result was too large, Read, Grep and LS also open the absolute path in its persisted-output message, read-only, except a path in /workspace/.artex-mcp-output: that file is in the worker container."
+// server saves its long results in the container (cmd/artie-mcp-bridge).
+const spillReadHint = "When a tool result was too large, Read, Grep and LS also open the absolute path in its persisted-output message, read-only, except a path in /workspace/.artie-mcp-output: that file is in the worker container."
 
 // Check the final list after catalog filtering and tool projection.
 func hasResolvedTool(tools []actool.CoreTool, name string) bool {

@@ -18,11 +18,11 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Autumn-27/artex/agent"
-	"github.com/Autumn-27/artex/db"
-	"github.com/Autumn-27/artex/traffic"
 	"github.com/Autumn-27/norma/llm"
 	actool "github.com/Autumn-27/norma/tool"
+	"github.com/jr55go/Artie/agent"
+	"github.com/jr55go/Artie/db"
+	"github.com/jr55go/Artie/traffic"
 )
 
 func needPython(t *testing.T) {

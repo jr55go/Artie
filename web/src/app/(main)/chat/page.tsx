@@ -84,11 +84,11 @@ const HISTORY_PAGE = 200;
 // Which agent groups the user has collapsed in the left rail. Persisted so the
 // rail looks the same after a reload; unknown keys are harmless (a deleted agent
 // simply never renders a group again).
-const COLLAPSED_AGENTS_KEY = "artex.chat.collapsed-agents";
+const COLLAPSED_AGENTS_KEY = "artie.chat.collapsed-agents";
 // The conversation that was open when the user last left the chat page. The
 // sidebar links to a bare /chat, so without this, coming back from another page
 // always lands on the empty draft view. A ?c= in the URL takes precedence.
-const LAST_CONVERSATION_KEY = "artex.chat.last-conversation";
+const LAST_CONVERSATION_KEY = "artie.chat.last-conversation";
 
 // AgentGroup is one collapsible section of the left rail: all unpinned
 // conversations of a single agent, newest activity first.
@@ -1296,7 +1296,7 @@ export default function ChatPage() {
     [visibleConversations, agentByKey],
   );
   // conversation agents: custom agents + conversational built-ins (role=assistant,
-  // e.g. Auto / penetration testing). The orchestration built-ins (goals/planner/mainagent/worker)
+  // e.g. Auto / tech research). The orchestration built-ins (goals/planner/mainagent/worker)
   // are task-specific and stay hidden from the chat page.
   const chatAgents = React.useMemo(() => agents.filter((a) => !a.builtin || a.role === "assistant"), [agents]);
   const agentFilterOptions = React.useMemo(() => {

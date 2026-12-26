@@ -12,11 +12,11 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Autumn-27/artex/intercept"
-	"github.com/Autumn-27/artex/sandbox"
+	"github.com/jr55go/Artie/intercept"
+	"github.com/jr55go/Artie/sandbox"
 )
 
-// A probe scheduled while ARTEX_SANDBOX=required must use the task egress policy,
+// A probe scheduled while ARTIE_SANDBOX=required must use the task egress policy,
 // not the recording proxy: loopback, IMDS and RFC1918 are refused even when the
 // target name is in scope and resolves there.
 func TestSandboxPolicyBlocksInternalProbes(t *testing.T) {

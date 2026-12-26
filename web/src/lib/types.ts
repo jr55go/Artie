@@ -1,4 +1,4 @@
-// ARTEX domain model — types used across the UI.
+// Artie domain model — types used across the UI.
 // Derived from the functional spec (section 7: key data shapes).
 
 export type TaskStatus = "created" | "queued" | "running" | "paused" | "done" | "failed" | "timeout";
@@ -1156,7 +1156,7 @@ export interface Settings {
   // Render limits of IM messages; 0 = no truncation. The backend answers 400 outside the bounds.
   notify_summary_max_runes?: number; // summary characters per finding, 0-4000, default 120
   notify_assets_max_shown?: number; // asset names listed per finding, 0-50, default 3
-  // Target noise profile; the stored setting wins over ARTEX_NOISE_PROFILE. Applies to the next request.
+  // Target noise profile; the stored setting wins over ARTIE_NOISE_PROFILE. Applies to the next request.
   noise_profile?: NoiseProfileName;
   // Read only: the proxy pool entry the global proxy was activated from ({id, label}, never its address);
   // null when the global proxy was set by hand or is empty. Saving global_proxy here deactivates the pool.
@@ -2036,7 +2036,7 @@ export interface TamperDryRunResult extends TamperDryRunIO {
   lines: TamperTraceLine[] | null;
 }
 
-// ---- Inbound chat bridge (drive ARTEX from a chat app) ----
+// ---- Inbound chat bridge (drive Artie from a chat app) ----
 export interface ChatBridgeIdentity {
   id: string;
   username: string;
@@ -2077,7 +2077,7 @@ export interface SharedBrowserTab {
 export interface SharedBrowserStatus {
   enabled: boolean;
   running: boolean;
-  // True when the shared browser runs headed (ARTEX_BROWSER_HEADED plus DISPLAY).
+  // True when the shared browser runs headed (ARTIE_BROWSER_HEADED plus DISPLAY).
   headed: boolean;
   error?: string;
   tabs: SharedBrowserTab[];

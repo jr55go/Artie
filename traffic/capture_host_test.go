@@ -16,10 +16,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Autumn-27/artex/egress"
-	"github.com/Autumn-27/artex/internal/testnet"
-	"github.com/Autumn-27/artex/sandbox"
-	"github.com/Autumn-27/artex/traffic/rewrite"
+	"github.com/jr55go/Artie/egress"
+	"github.com/jr55go/Artie/internal/testnet"
+	"github.com/jr55go/Artie/sandbox"
+	"github.com/jr55go/Artie/traffic/rewrite"
 	mproxy "github.com/lqqyt2423/go-mitmproxy/proxy"
 )
 

@@ -13,11 +13,11 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Autumn-27/artex/db"
-	"github.com/Autumn-27/artex/guard"
-	"github.com/Autumn-27/artex/intercept"
 	"github.com/Autumn-27/norma/llm"
 	actool "github.com/Autumn-27/norma/tool"
+	"github.com/jr55go/Artie/db"
+	"github.com/jr55go/Artie/guard"
+	"github.com/jr55go/Artie/intercept"
 )
 
 // Step 1.9: the WebFetch tool of every agent kind checks each redirect hop
@@ -105,7 +105,7 @@ func fetchInputJSON(u string) string {
 // hooks never check it here, and the pinned dialer (step 2.1) connects only to
 // a pinned target.
 func TestWebFetchRedirectCheckWiredOnEveryAgentKind(t *testing.T) {
-	for _, kind := range []string{"worker", "planner", "pentest", "chat"} {
+	for _, kind := range []string{"worker", "planner", "tech_research", "chat"} {
 		t.Run(kind, func(t *testing.T) {
 			f := newHookReachFixture(t)
 			d := testDB(t)
@@ -133,10 +133,10 @@ func TestWebFetchRedirectCheckWiredOnEveryAgentKind(t *testing.T) {
 				if _, _, err := p.Plan(ctx, f.expID, nil, f.ts, "probe goal", nil, passHooks{}, nil); err != nil {
 					t.Fatal(err)
 				}
-			case "pentest":
+			case "tech_research":
 				c := NewChatAgent(prov, "test-model", t.TempDir(), nil, 0)
 				c.SetGuard(guard.New())
-				if _, err := c.Chat(ctx, "pentest", "conv-redirect-pentest", "fetch it", 3, 0, false, nil); err != nil {
+				if _, err := c.Chat(ctx, "tech_research", "conv-redirect-tech-research", "fetch it", 3, 0, false, nil); err != nil {
 					t.Fatal(err)
 				}
 			case "chat":
@@ -194,7 +194,7 @@ func TestWebFetchGatedScopeHasNoDirectRetry(t *testing.T) {
 // with agentcore's own tool: to the end of the chain, and the same error after
 // 10 hops. No database.
 func TestWebFetchRedirectGateOffUnchanged(t *testing.T) {
-	pinNoiseOff(t) // a gate-off regression test: independent of ARTEX_NOISE_PROFILE
+	pinNoiseOff(t) // a gate-off regression test: independent of ARTIE_NOISE_PROFILE
 	loop := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		http.Redirect(w, r, r.URL.Path+"x", http.StatusFound)
 	}))

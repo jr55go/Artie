@@ -10,11 +10,11 @@ import (
 // editable prompt body, where an edited prompt would miss it.
 func TestDelegatedModeRule(t *testing.T) {
 	for key, prompt := range map[string]string{
-		"mainagent": mainAgentSystem("goal", "/data", "/work"),
-		"auto":      chatSystem("auto", "/data", "/work"),
-		"pentest":   chatSystem("pentest", "/data", "/work"),
-		"reporter":  chatSystem("reporter", "/data", "/work"),
-		"custom":    chatSystem("custom-agent", "/data", "/work"),
+		"mainagent":     mainAgentSystem("goal", "/data", "/work"),
+		"auto":          chatSystem("auto", "/data", "/work"),
+		"tech_research": chatSystem("tech_research", "/data", "/work"),
+		"reporter":      chatSystem("reporter", "/data", "/work"),
+		"custom":        chatSystem("custom-agent", "/data", "/work"),
 	} {
 		want := 0
 		if key == "mainagent" || key == "auto" {

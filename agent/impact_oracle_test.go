@@ -15,10 +15,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Autumn-27/artex/db"
-	"github.com/Autumn-27/artex/evidence"
-	"github.com/Autumn-27/artex/traffic"
 	actool "github.com/Autumn-27/norma/tool"
+	"github.com/jr55go/Artie/db"
+	"github.com/jr55go/Artie/evidence"
+	"github.com/jr55go/Artie/traffic"
 )
 
 func cite(role, rawURL string, status int, body string, headers ...string) citedExchange {

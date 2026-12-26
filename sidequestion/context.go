@@ -11,8 +11,8 @@ import (
 	"strings"
 	"unicode/utf8"
 
-	"github.com/Autumn-27/artex/llmpolicy"
 	"github.com/Autumn-27/norma/llm"
+	"github.com/jr55go/Artie/llmpolicy"
 )
 
 // Memory is independent of the main snapshot. Through is a persisted ordinal,

@@ -13,7 +13,7 @@ import (
 
 	"github.com/Autumn-27/norma/skill"
 
-	"github.com/Autumn-27/artex/db"
+	"github.com/jr55go/Artie/db"
 )
 
 type skillUsageCaptureDriver struct {

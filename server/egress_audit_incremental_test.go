@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/Autumn-27/artex/sandbox"
+	"github.com/jr55go/Artie/sandbox"
 )
 
 func TestReadNewEgressLogIsIncrementalAndKeepsPartialTail(t *testing.T) {

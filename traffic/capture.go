@@ -22,8 +22,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/Autumn-27/artex/egress"
-	"github.com/Autumn-27/artex/internal/proxyguard"
+	"github.com/jr55go/Artie/egress"
+	"github.com/jr55go/Artie/internal/proxyguard"
 	mproxy "github.com/lqqyt2423/go-mitmproxy/proxy"
 	"golang.org/x/net/http/httpguts"
 	xproxy "golang.org/x/net/proxy"
@@ -48,23 +48,23 @@ import (
 // token is refused, so a header a model controls cannot point the proxy at a
 // port of the panel; a request inside an intercepted tunnel is never read for
 // one, so the route of a connection cannot be changed once it is open.
-const CaptureMarkerUser = "artex-capture"
+const CaptureMarkerUser = "artie-capture"
 
 // HostOverrideUser is the Proxy-Authorization user of a plain-HTTP request that
 // goes back to a direct leg with a Host that is not the host of its URL
 // (sandbox.HostOverrideUser). The password is that Host. net/http and go-mitmproxy
 // both send the host of the URL, so the Host cannot travel as a header.
-const HostOverrideUser = "artex-host"
+const HostOverrideUser = "artie-host"
 
 // pinLegUser is the Proxy-Authorization user the recording proxy sends to its
 // own pinned leg; the password is the ticket of one PinUpstream call.
-const pinLegUser = "artex-pin"
+const pinLegUser = "artie-pin"
 
 // TaskMarkerUser is the Proxy-Authorization user for unpaced panel HTTP
 // clients (WebFetch, custom HTTP tools) attributing traffic to a task in
 // non-sandbox mode. Local Bash uses egress.PaceUser so the recording proxy
 // both paces and attributes the connection.
-const TaskMarkerUser = "artex-task"
+const TaskMarkerUser = "artie-task"
 
 // pinAcceptWait bounds how long PinUpstream waits for the recording proxy to
 // accept the connection it pins.
@@ -551,7 +551,7 @@ func (t *Traffic) upstreamClosed(c *mproxy.ConnContext) {
 
 // rememberFlowStart starts the clock of a flow. It is called once the request
 // is about to leave for the target, after the pacing wait: time the request
-// spent queued by ARTEX itself must not read as a slow target.
+// spent queued by Artie itself must not read as a slow target.
 func (t *Traffic) rememberFlowStart(f *mproxy.Flow) {
 	if f != nil {
 		t.flowStarts.Store(keyOf(f), time.Now())
@@ -943,7 +943,7 @@ func dialHTTPUpstreamProxy(ctx context.Context, u *url.URL, addr string, connect
 // dialHTTPUpstreamProxyWithTLS is dialHTTPUpstreamProxy with an explicit TLS
 // configuration for an HTTPS proxy. A nil tlsConfig uses the production
 // default: verify with the system roots, or skip verification only when
-// ARTEX_GLOBAL_EGRESS_PROXY_INSECURE_TLS is explicitly "1".
+// ARTIE_GLOBAL_EGRESS_PROXY_INSECURE_TLS is explicitly "1".
 func dialHTTPUpstreamProxyWithTLS(ctx context.Context, u *url.URL, addr string, connect DialFunc, tlsConfig *tls.Config) (net.Conn, error) {
 	conn, err := connect(ctx, "tcp", u.Host)
 	if err != nil {
@@ -957,7 +957,7 @@ func dialHTTPUpstreamProxyWithTLS(ctx context.Context, u *url.URL, addr string, 
 			// Verify the proxy certificate by default (system trust pool + SNI).
 			// Opt out only for a private/self-signed proxy certificate via explicit env.
 			tcCfg = &tls.Config{ServerName: u.Hostname()}
-			if os.Getenv("ARTEX_GLOBAL_EGRESS_PROXY_INSECURE_TLS") == "1" {
+			if os.Getenv("ARTIE_GLOBAL_EGRESS_PROXY_INSECURE_TLS") == "1" {
 				tcCfg.InsecureSkipVerify = true // explicit opt-in only
 			}
 		}

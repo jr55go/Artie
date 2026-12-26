@@ -12,7 +12,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/Autumn-27/artex/traffic"
+	"github.com/jr55go/Artie/traffic"
 )
 
 func parseTrafficTime(q url.Values, name string) (*int64, error) {
@@ -31,7 +31,7 @@ func parseTrafficTime(q url.Values, name string) (*int64, error) {
 // either applied or refused: an unrecognized status, rewritten, sort or order
 // token, or a resp_min/resp_max/page/task_id that is not a non-negative integer,
 // used to be dropped without a word, so the caller read an unfiltered list as a
-// filtered one. A pentest conclusion drawn from "no 5xx in this list" is only
+// filtered one. A tech research conclusion drawn from "no 5xx in this list" is only
 // sound if the filter that asked for 5xx was actually applied.
 func parseTrafficPageQuery(q url.Values) (traffic.PageQuery, error) {
 	since, err := parseTrafficTime(q, "since")
@@ -222,7 +222,7 @@ func (s *Server) importTrafficHAR(w http.ResponseWriter, r *http.Request) {
 
 // exportTrafficHAR exports recorded traffic matching the query filters as an
 // application/json HAR 1.2 document in stable chronological order. Entry and
-// total-byte caps are enforced and reported via both X-ARTEX-HAR-* headers and
+// total-byte caps are enforced and reported via both X-Artie-HAR-* headers and
 // HAR 1.2 custom fields (_truncated, _truncatedReason, _totalMatched).
 func (s *Server) exportTrafficHAR(w http.ResponseWriter, r *http.Request) {
 	tr := s.m.Traffic()
@@ -254,12 +254,12 @@ func (s *Server) exportTrafficHAR(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	w.Header().Set("Content-Disposition", `attachment; filename="artex-traffic.har"`)
-	w.Header().Set("X-ARTEX-HAR-Truncated", strconv.FormatBool(meta.Truncated))
-	w.Header().Set("X-ARTEX-HAR-Exported", strconv.Itoa(meta.Exported))
-	w.Header().Set("X-ARTEX-HAR-Matched", strconv.Itoa(meta.TotalMatched))
+	w.Header().Set("Content-Disposition", `attachment; filename="artie-traffic.har"`)
+	w.Header().Set("X-Artie-HAR-Truncated", strconv.FormatBool(meta.Truncated))
+	w.Header().Set("X-Artie-HAR-Exported", strconv.Itoa(meta.Exported))
+	w.Header().Set("X-Artie-HAR-Matched", strconv.Itoa(meta.TotalMatched))
 	if meta.Truncated {
-		w.Header().Set("X-ARTEX-HAR-Truncated-Reason", meta.TruncatedReason)
+		w.Header().Set("X-Artie-HAR-Truncated-Reason", meta.TruncatedReason)
 	}
 	w.WriteHeader(http.StatusOK)
 	_, _ = w.Write(payload)

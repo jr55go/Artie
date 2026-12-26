@@ -14,8 +14,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Autumn-27/artex/db"
 	actool "github.com/Autumn-27/norma/tool"
+	"github.com/jr55go/Artie/db"
 )
 
 func TestRenderTemplateCommand(t *testing.T) {

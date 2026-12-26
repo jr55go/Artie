@@ -10,7 +10,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/Autumn-27/artex/db"
+	"github.com/jr55go/Artie/db"
 )
 
 func TestSpawnTaskCompanyIDsScopeAndFilter(t *testing.T) {

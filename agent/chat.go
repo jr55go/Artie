@@ -10,23 +10,23 @@ import (
 	"strings"
 	"time"
 
-	"github.com/Autumn-27/artex/db"
-	"github.com/Autumn-27/artex/guard"
-	"github.com/Autumn-27/artex/intercept"
 	"github.com/Autumn-27/norma/agentcore"
 	"github.com/Autumn-27/norma/llm"
 	"github.com/Autumn-27/norma/permission"
 	actool "github.com/Autumn-27/norma/tool"
 	"github.com/Autumn-27/norma/transcript"
+	"github.com/jr55go/Artie/db"
+	"github.com/jr55go/Artie/guard"
+	"github.com/jr55go/Artie/intercept"
 )
 
 // ChatAgent is the generic, task-independent conversational runner behind the chat
 // page. It generalizes MainAgent.Chat: any agent (built-in OR a custom one, by
 // key) can be chatted with, multi-turn history resumed from the transcript.
-// Execution chat agents (solo pentest, custom assistants) start with the SDK
+// Execution chat agents (solo tech research, custom assistants) start with the SDK
 // DefaultTools (Bash/Read/Write/Edit/LS/Glob/Grep) plus WebFetch and visible
 // skills/MCP. Orchestration chat agents (auto) get no DefaultTools and no
-// WebFetch — only their bound orchestration/platform/domain tools. NO pentest
+// WebFetch — only their bound orchestration/platform/domain tools. NO tech research
 // graph/task context is injected (that stays exclusive to MainAgent).
 type ChatAgent struct {
 	prov           llm.Provider
@@ -81,7 +81,7 @@ func (c *ChatAgent) SetWebSearch(o WebSearchOpts) { c.webSearch = o }
 func (c *ChatAgent) SetGuard(g *guard.Guard) { c.guard = g }
 
 // chatWorkDirSpec returns a working-directory notice appended to every chat
-// agent's system prompt. Mirrors artifactSpec but without pentest-specific
+// agent's system prompt. Mirrors artifactSpec but without tech research-specific
 // wording ("payload", "capture response bodies") that would be odd in a general assistant.
 func chatWorkDirSpec(workDir string) string {
 	return "\n\n**File output rules**: whenever you need to write a file, write it to the working directory " + workDir + " (this is the default CWD — relative paths land here, and you may also use this absolute path) — do not write to /tmp or other absolute paths."
@@ -133,7 +133,7 @@ func assembleChatTools(ctx context.Context, agentKey, workDir, proxyAddr, proxyC
 	return tools, def, cleanup
 }
 
-const chatNoSandboxNote = "\n**Command execution unavailable**: ARTEX_SANDBOX=required and this standalone conversation has no sandbox, so Bash, WebFetch and custom command, script and HTTP tools are not offered here. Do not attempt shell commands or network requests; if the work needs them, tell the operator to run it as a task."
+const chatNoSandboxNote = "\n**Command execution unavailable**: ARTIE_SANDBOX=required and this standalone conversation has no sandbox, so Bash, WebFetch and custom command, script and HTTP tools are not offered here. Do not attempt shell commands or network requests; if the work needs them, tell the operator to run it as a task."
 
 // chatVars carries the runtime variables a custom agent's prompt may reference.
 // DataDir (server data root) + Now (server wall-clock, refreshed each turn) are the
@@ -258,7 +258,7 @@ func (c *ChatAgent) Chat(ctx context.Context, agentKey, sessionID, message strin
 		NonStreaming: c.nonStreaming(), // when this profile selects non-streaming, use Provider.Complete
 		MaxTokens:    c.maxTokens(),    // 0 = send no cap, the server's default decides
 
-		// On by default; ARTEX_UNTRUSTED_BOUNDARY=0 opts out: nonce-frame tool output as untrusted data.
+		// On by default; ARTIE_UNTRUSTED_BOUNDARY=0 opts out: nonce-frame tool output as untrusted data.
 		UntrustedOutputBoundary: untrustedBoundaryEnabled(),
 	}
 	ws.applyTo(&opts)

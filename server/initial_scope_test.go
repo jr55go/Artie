@@ -8,8 +8,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Autumn-27/artex/db"
-	"github.com/Autumn-27/artex/intercept"
+	"github.com/jr55go/Artie/db"
+	"github.com/jr55go/Artie/intercept"
 )
 
 func TestParseInitialGoalTarget(t *testing.T) {

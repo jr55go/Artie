@@ -7,8 +7,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/Autumn-27/artex/db"
 	actool "github.com/Autumn-27/norma/tool"
+	"github.com/jr55go/Artie/db"
 )
 
 // normalizeFactSource: empty is inference, every enum value is kept, case and
@@ -70,11 +70,11 @@ func TestCompressionInputProvenance(t *testing.T) {
 	}
 }
 
-// The worker, pentest and planner seeds tell the model to declare a fact's
+// The worker, tech research and planner seeds tell the model to declare a fact's
 // source, and the planner treats target_response as non-authoritative.
 func TestPromptSeedsCarryFactSource(t *testing.T) {
 	seeds := BuiltinPromptSeeds()
-	for _, name := range []string{"worker", "pentest"} {
+	for _, name := range []string{"worker", "tech_research"} {
 		if !strings.Contains(seeds[name], "Declare the source") {
 			t.Errorf("%s seed does not ask for the fact source", name)
 		}

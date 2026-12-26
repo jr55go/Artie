@@ -9,9 +9,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/Autumn-27/artex/db"
 	"github.com/Autumn-27/norma/llm"
 	"github.com/google/uuid"
+	"github.com/jr55go/Artie/db"
 )
 
 // wireProvider mirrors body into the call's raw capture, as the HTTP transport does.
@@ -30,9 +30,9 @@ func (p wireProvider) Stream(ctx context.Context, _ llm.CompletionRequest) iter.
 }
 
 func TestRecordKeptWhenWireBytesAreNotPostgresText(t *testing.T) {
-	dsn := os.Getenv("ARTEX_PG_DSN")
+	dsn := os.Getenv("ARTIE_PG_DSN")
 	if dsn == "" {
-		t.Skip("requires isolated ARTEX_PG_DSN")
+		t.Skip("requires isolated ARTIE_PG_DSN")
 	}
 	pg, err := db.Open(dsn)
 	if err != nil {

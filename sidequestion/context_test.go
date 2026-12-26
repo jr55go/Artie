@@ -11,8 +11,8 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"github.com/Autumn-27/artex/llmpolicy"
 	"github.com/Autumn-27/norma/llm"
+	"github.com/jr55go/Artie/llmpolicy"
 )
 
 func replayFixture(history []Exchange, memory *Memory) Replay {

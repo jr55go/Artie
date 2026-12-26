@@ -6,7 +6,7 @@ import (
 	"strings"
 	"unicode/utf8"
 
-	"github.com/Autumn-27/artex/oob"
+	"github.com/jr55go/Artie/oob"
 )
 
 // SetOOBStore installs the task-scoped OOB probe store. Passing nil disables

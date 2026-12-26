@@ -5,8 +5,8 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/Autumn-27/artex/db"
 	"github.com/Autumn-27/norma/skill"
+	"github.com/jr55go/Artie/db"
 )
 
 func TestSelectMCPByName(t *testing.T) {

@@ -9,7 +9,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/Autumn-27/artex/internal/proxyguard"
+	"github.com/jr55go/Artie/internal/proxyguard"
 	"golang.org/x/net/http/httpguts"
 )
 

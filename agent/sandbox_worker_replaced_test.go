@@ -7,8 +7,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/Autumn-27/artex/sandbox"
 	actool "github.com/Autumn-27/norma/tool"
+	"github.com/jr55go/Artie/sandbox"
 )
 
 // failingBashRunner is a runner whose Exec fails with a given error.

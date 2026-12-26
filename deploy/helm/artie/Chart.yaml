@@ -1,0 +1,14 @@
+apiVersion: v2
+name: artie
+description: Artie panel, PostgreSQL and artie-runner with the Kubernetes sandbox backend (no container runtime socket).
+type: application
+version: 0.1.0
+# ValidatingAdmissionPolicy with the CEL cidr() and quantity() libraries.
+kubeVersion: ">=1.31.0-0"
+home: https://github.com/jr55go/Artie
+sources:
+  - https://github.com/jr55go/Artie
+keywords:
+  - tech research
+  - security
+  - sandbox

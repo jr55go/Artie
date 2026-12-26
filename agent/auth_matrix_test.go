@@ -12,10 +12,10 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/Autumn-27/artex/intercept"
-	"github.com/Autumn-27/artex/traffic"
-	"github.com/Autumn-27/artex/wire"
 	actool "github.com/Autumn-27/norma/tool"
+	"github.com/jr55go/Artie/intercept"
+	"github.com/jr55go/Artie/traffic"
+	"github.com/jr55go/Artie/wire"
 )
 
 const (

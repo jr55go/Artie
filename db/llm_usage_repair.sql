@@ -53,7 +53,9 @@ BEGIN
     END IF;
 
     -- Legacy installs can create this table before migrations are applied.
-    IF to_regprocedure('artex_cleanup_unused_indexes(boolean)') IS NOT NULL THEN
+    IF to_regprocedure('artie_cleanup_unused_indexes(boolean)') IS NOT NULL THEN
+        PERFORM artie_cleanup_unused_indexes(true);
+    ELSIF to_regprocedure('artex_cleanup_unused_indexes(boolean)') IS NOT NULL THEN
         PERFORM artex_cleanup_unused_indexes(true);
     END IF;
 END $$;

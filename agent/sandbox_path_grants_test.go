@@ -5,7 +5,7 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/Autumn-27/artex/sandbox"
+	"github.com/jr55go/Artie/sandbox"
 )
 
 func TestExecInSandboxRefreshesPathGrants(t *testing.T) {

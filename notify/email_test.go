@@ -168,7 +168,7 @@ func emailCfg(t *testing.T, f *fakeSMTP, extra map[string]any) map[string]any {
 	cfg := map[string]any{
 		"host": host,
 		"port": float64(port),
-		"from": "artex@example.com",
+		"from": "artie@example.com",
 		"to":   []any{"a@example.com", "b@example.com"},
 	}
 	maps.Copy(cfg, extra)
@@ -178,13 +178,13 @@ func emailCfg(t *testing.T, f *fakeSMTP, extra map[string]any) map[string]any {
 func TestEmailSendDeliversFullMessage(t *testing.T) {
 	f := newFakeSMTP(t)
 	f.advertiseAuth = true
-	cfg := emailCfg(t, f, map[string]any{"username": "artex", "password": "pw"})
+	cfg := emailCfg(t, f, map[string]any{"username": "artie", "password": "pw"})
 
 	if _, err := (emailChannel{}).Send(context.Background(), cfg, singleMsg()); err != nil {
 		t.Fatalf("delivery failed: %v", err)
 	}
 	// The envelope stages must all happen: sender, both recipients, DATA.
-	for _, want := range []string{"MAIL FROM:<artex@example.com>", "RCPT TO:<a@example.com>", "RCPT TO:<b@example.com>", "DATA", "AUTH", "QUIT"} {
+	for _, want := range []string{"MAIL FROM:<artie@example.com>", "RCPT TO:<a@example.com>", "RCPT TO:<b@example.com>", "DATA", "AUTH", "QUIT"} {
 		if !f.sawCommand(want) {
 			t.Errorf("SMTP session missing %q, actual commands: %v", want, f.commands)
 		}
@@ -212,12 +212,12 @@ func TestEmailSendDeliversFullMessage(t *testing.T) {
 func TestEmailSendWithLoginAuthOnly(t *testing.T) {
 	f := newFakeSMTP(t)
 	f.loginOnly = true
-	cfg := emailCfg(t, f, map[string]any{"username": "artex", "password": "pw"})
+	cfg := emailCfg(t, f, map[string]any{"username": "artie", "password": "pw"})
 	if _, err := (emailChannel{}).Send(context.Background(), cfg, singleMsg()); err != nil {
 		t.Fatalf("send: %v", err)
 	}
 	for _, want := range []string{
-		"Username:" + base64.StdEncoding.EncodeToString([]byte("artex")),
+		"Username:" + base64.StdEncoding.EncodeToString([]byte("artie")),
 		"Password:" + base64.StdEncoding.EncodeToString([]byte("pw")),
 		"DATA",
 	} {
@@ -248,7 +248,7 @@ func TestEmailLoginAuthRefusesUnsafeServer(t *testing.T) {
 		{"TLS", smtp.ServerInfo{Name: host, TLS: true}, ""},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			mechanism, _, err := emailAuth(client, "artex", "pw", host).Start(&tc.server)
+			mechanism, _, err := emailAuth(client, "artie", "pw", host).Start(&tc.server)
 			if tc.want != "" {
 				if err == nil || !strings.Contains(err.Error(), tc.want) {
 					t.Fatalf("got error %v, want %q", err, tc.want)
@@ -268,7 +268,7 @@ func TestEmailLoginAuthRefusesUnsafeServer(t *testing.T) {
 func TestEmailMessageHasDateAndMessageID(t *testing.T) {
 	ids := map[string]bool{}
 	for range 2 {
-		raw, err := buildEmailMessage("artex@example.com", []string{"a@example.com"}, singleMsg())
+		raw, err := buildEmailMessage("artie@example.com", []string{"a@example.com"}, singleMsg())
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -356,7 +356,7 @@ func TestEmailSendRefusesPlaintextCredentials(t *testing.T) {
 		"port":     float64(port),
 		"from":     "a@example.com",
 		"to":       []any{"b@example.com"},
-		"username": "artex",
+		"username": "artie",
 		"password": "pw",
 	}
 	_, err := (emailChannel{}).Send(context.Background(), cfg, singleMsg())

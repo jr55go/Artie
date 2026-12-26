@@ -13,9 +13,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Autumn-27/artex/internal/testnet"
-	"github.com/Autumn-27/artex/traffic"
-	"github.com/Autumn-27/artex/traffic/rewrite"
+	"github.com/jr55go/Artie/internal/testnet"
+	"github.com/jr55go/Artie/traffic"
+	"github.com/jr55go/Artie/traffic/rewrite"
 )
 
 // replayServer wires a Server like ingestServer. With traffic off,
